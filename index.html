@@ -97,11 +97,14 @@ dialog::backdrop{background:#000d}
 .player{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;position:relative}
 .player iframe{width:100%;height:100%;border:0;display:block}
 .player:fullscreen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0}
-.ytbar{color:var(--ink);position:absolute;top:0;left:0;right:var(--gap,120px);border-bottom-right-radius:12px;height:clamp(52px,8vw,68px);background:var(--deep);display:flex;align-items:center;gap:12px;padding:0 10px 0 16px;z-index:2}
-.ytbar .brand{font-size:18px;flex:none}
-.ytbar .bt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-weight:600;font-size:15px}
-.fsb{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.fsb:hover{background:var(--card)}.fsb svg{width:22px;height:22px;fill:currentColor}
+/* selo pequeno só em cima da foto + nome do canal (canto superior esquerdo) */
+.ytbar{color:var(--ink);position:absolute;top:8px;left:8px;width:clamp(190px,32%,280px);height:62px;background:var(--deep);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 10px #0006}
+.ytbar .brand{font-size:20px}
+.dbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.dbar .dtitle{margin:0}
+.fsb{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.fsb:hover{background:var(--hot);color:var(--deep)}.fsb svg{width:22px;height:22px;fill:currentColor}
 .ended{position:absolute;inset:0;z-index:3;background:var(--deep);display:grid;place-items:center}
 .ended[hidden]{display:none}
 .dtitle{color:var(--ink);font:24px/1.1 Anton,Impact,sans-serif;margin:14px 0 0}
@@ -126,12 +129,12 @@ dialog::backdrop{background:#000d}
   <div class="player" id="player">
     <div id="yt"></div>
     <!-- barra própria por cima do topo do player (onde aparece o canal) -->
-    <div class="ytbar"><span class="brand">VAKA <b>HIGHLIGHTS</b></span><span class="bt" id="bartitle"></span>
-      <button class="fsb" id="fs" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button></div>
+    <div class="ytbar"><span class="brand">VAKA <b>HIGHLIGHTS</b></span></div>
     <!-- tela de fim própria (cobre as sugestões do canal) -->
     <div class="ended" id="ended" hidden><button class="btn hot" id="again">↺ Assistir de novo</button></div>
   </div>
-  <p class="dtitle" id="dtitle"></p>
+  <div class="dbar"><p class="dtitle" id="dtitle"></p>
+    <button class="fsb" id="fs" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button></div>
 </dialog>
 
 <script src="config.js"></script>
@@ -285,7 +288,6 @@ function loadYT() {
 }
 async function play(v) {
   $("dtitle").textContent = v.title;
-  $("bartitle").textContent = v.title;
   $("ended").hidden = true;
   $("yt").outerHTML = '<div id="yt"></div>';
   $("dlg").showModal();
