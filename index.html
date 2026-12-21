@@ -153,6 +153,63 @@ dialog::backdrop{background:#000d}
 .rform select{width:auto;flex:1 1 220px}
 .dmsg{margin:10px 0 0;font-weight:600;color:var(--good)}.dmsg:empty{display:none}
 .close{position:absolute;top:-52px;right:0;width:44px;height:44px;border-radius:50%;border:0;background:var(--hot);color:var(--deep);font:700 24px/1 Inter,sans-serif;cursor:pointer}
+/* menu de baixo (celular) */
+.tabs{display:none}
+@media(max-width:700px){
+  .dk{display:none!important}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;bottom:0;z-index:5;background:var(--deep);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs a{display:grid;justify-items:center;gap:3px;padding:8px 4px;font-size:12px;font-weight:600;text-decoration:none;color:var(--muted)}
+  .tabs a[aria-current]{color:var(--hot)}
+  .tabs svg{width:24px;height:24px;fill:currentColor}
+  body.feeding .top{display:none}
+}
+/* aba Vídeos: um por tela, desliza para o próximo */
+body.feeding{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.feeding footer{display:none}
+body.feeding main{position:relative;min-height:0}
+.feed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:#000;outline:0}
+.feed::-webkit-scrollbar{display:none}
+.slide{height:100%;position:relative;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;container-type:size}
+.slide .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.35);scale:1.2}
+.stage{position:absolute;left:50%;top:36%;translate:-50% -50%;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;container-type:inline-size}
+.stage iframe,.stage .poster{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.stage .poster{z-index:1}.stage.on .poster{display:none}
+.stage .tap{position:absolute;inset:0;z-index:3;border:0;padding:0;background:transparent;cursor:pointer;width:100%}
+.stage .tap .play{display:none}.stage.paused .tap .play{display:grid}
+.stage .oops{position:absolute;inset:0;z-index:4;display:grid;place-items:center;text-align:center;background:var(--deep);padding:16px}
+.finfo{position:absolute;left:16px;right:92px;bottom:18px;text-shadow:0 1px 4px #000}
+.finfo a{font-weight:700;text-decoration:none}
+.finfo p{margin:4px 0 0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.finfo .g{position:static;display:inline-block;margin-top:8px;text-shadow:none}
+.side{position:absolute;right:10px;bottom:14px;display:grid;gap:8px;justify-items:center}
+.side button{width:62px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;display:grid;justify-items:center;gap:2px;font:600 12px/1.2 Inter,sans-serif;text-shadow:0 1px 4px #000}
+.side button svg{width:44px;height:44px;padding:10px;border-radius:50%;background:#0008;fill:currentColor}
+.side button.on svg{color:var(--hot)}
+.side button:focus-visible,.stage .tap:focus-visible{outline:3px solid var(--hot);outline-offset:-3px}
+.slide.end{display:grid;place-items:center;align-content:center;gap:16px;text-align:center;padding:24px}
+@container (min-aspect-ratio:1/1){
+  .stage{top:calc(50% - 50px);left:calc(50% - 40px);width:min(100cqw - 110px,(100cqh - 130px)*16/9);border-radius:14px}
+  .finfo{left:24px;right:120px;bottom:14px;text-align:center}
+  .finfo p{-webkit-line-clamp:1}.finfo .g{margin-top:4px}
+  .side{right:14px;bottom:50%;translate:0 50%}
+}
+/* comentários */
+#cdlg{width:min(520px,100vw);height:min(70dvh,640px);margin:auto auto 0;background:var(--card);border-radius:18px 18px 0 0;overflow:hidden}
+#cdlg::backdrop{background:#0008}
+@media(min-width:701px){#cdlg{margin:auto;border-radius:18px}}
+.cbox{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.chead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chead h2{margin:0;font-size:22px}
+.chead button{width:40px;height:40px;border:0;border-radius:50%;background:var(--deep);color:var(--ink);font-size:22px;cursor:pointer}
+.clist{list-style:none;margin:0;padding:14px 16px;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:16px;align-content:start}
+.clist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.clist a{font-weight:700;font-size:14px;text-decoration:none}.clist small{color:var(--muted);margin-left:6px}
+.clist p{margin:2px 0 0;overflow-wrap:anywhere;line-height:1.4}
+.clist .avatar.xs{width:36px;height:36px;font-size:19px}
+.clist button{border:0;background:none;color:var(--muted);font:600 13px/1 Inter,sans-serif;cursor:pointer;padding:8px 4px}
+.cfoot{border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.cfoot form{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.cfoot .msg{margin-top:8px}
 @media (prefers-reduced-motion:no-preference){.card,.feat{transition:transform .15s}.card:hover,.feat:hover{transform:translateY(-3px)}}
 </style>
 </head>
@@ -168,6 +225,14 @@ dialog::backdrop{background:#000d}
 
 <footer>© VAKA HIGHLIGHTS · os vídeos são hospedados no YouTube</footer>
 
+<nav class="tabs" id="tabs" aria-label="Menu"></nav>
+
+<dialog id="cdlg" aria-label="Comentários"><div class="cbox">
+  <div class="chead"><h2 id="ctitle">Comentários</h2><button id="cclose" aria-label="Fechar comentários">×</button></div>
+  <ul class="clist" id="clist"></ul>
+  <div class="cfoot" id="cfoot"></div>
+</div></dialog>
+
 <dialog id="dlg" aria-label="Vídeo">
   <button class="close" id="close" aria-label="Fechar">×</button>
   <div class="player" id="player">
@@ -181,6 +246,7 @@ dialog::backdrop{background:#000d}
   <div class="dbar"><p class="dtitle" id="dtitle"></p>
     <div class="dacts">
       <button class="fsb" id="like" aria-label="Curtir" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.5.9-1.4 2.3-2.5 4.4-2.5 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg><span id="likes">0</span></button>
+      <button class="fsb" id="comment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>Comentar</button>
       <button class="fsb" id="share" aria-label="Copiar link deste vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg><span id="sharet">Link</span></button>
       <button class="fsb" id="report" aria-label="Denunciar vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9l.4 2H20v9h-6l-.4-2H7v8z"/></svg></button>
       <button class="fsb" id="fs" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button>
@@ -260,6 +326,7 @@ function ptError(e) {
     [/not confirmed/i, "Confirme seu e-mail antes de entrar (veja sua caixa de entrada e o spam)."],
     [/should be different|same.*password/i, "A senha nova precisa ser diferente da antiga."],
     [/password.*(6|short|least)/i, "A senha precisa de pelo menos 6 caracteres."],
+    [/muitos comentarios/i, "Calma! Espere um minutinho para comentar de novo."],
     [/rate limit|too many|security purposes/i, "Muitas tentativas seguidas. Espere alguns minutos e tente de novo."],
     [/duplicate key.*username|profiles_username/i, "Esse nome de usuário já está em uso."],
     [/valid email|invalid.*email/i, "E-mail inválido."],
@@ -325,6 +392,15 @@ function supaApi() {
         .eq("follower_id", uid).order("created_at", { ascending: false })).map(r => r.p).filter(Boolean);
     },
     async followers(id) { return ok(await sb.rpc("seguidores", { uid: id })); },
+    // vídeos do mais novo para o mais antigo, em partes
+    async feed(before, n = 8) {
+      let q = sb.from("videos").select("*," + P + ",comments(count)").order("id", { ascending: false }).limit(n);
+      if (before) q = q.lt("id", before);
+      return ok(await q).map(v => ({ ...v, nc: v.comments?.[0]?.count || 0 }));
+    },
+    async comments(vid) { return ok(await sb.from("comments").select("id,body,created_at,user_id," + P).eq("video_id", vid).order("id", { ascending: false }).limit(200)); },
+    async addComment(uid, video_id, body) { ok(await sb.from("comments").insert({ user_id: uid, video_id, body })); },
+    async delComment(id) { ok(await sb.from("comments").delete().eq("id", id)); },
     async follow(uid, id, on) {
       ok(on ? await sb.from("follows").insert({ follower_id: uid, followed_id: id })
             : await sb.from("follows").delete().eq("follower_id", uid).eq("followed_id", id));
@@ -346,6 +422,7 @@ function demoApi() {
   db = { users: {}, profiles: [], videos: [], reports: [], session: null, seq: 1, ...db };
   db.reports = db.reports || [];
   db.follows = db.follows || [];
+  db.comments = db.comments || [];
   const save = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch {} };
   const fns = [], fire = ev => fns.forEach(f => f(ev));
   const fail = m => { throw new Error(m); };
@@ -392,6 +469,10 @@ function demoApi() {
     async reports() { return db.reports.map(r => { const v = db.videos.find(x => x.id === r.video_id); return { ...r, videos: v ? withP(v) : null }; }).reverse(); },
     async delReport(id) { db.reports = db.reports.filter(r => r.id !== id); save(); },
     async following(uid) { return db.follows.filter(f => f.a === uid).map(f => prof(f.b)).filter(Boolean).reverse(); },
+    async feed(before, n = 8) { return db.videos.map(norm).filter(v => !before || v.id < before).sort((a, b) => b.id - a.id).slice(0, n).map(v => ({ ...withP(v), nc: db.comments.filter(c => c.video_id === v.id).length })); },
+    async comments(vid) { return db.comments.filter(c => c.video_id === vid).map(withP).reverse(); },
+    async addComment(uid, video_id, body) { db.comments.push({ id: db.seq++, user_id: uid, video_id, body, created_at: Date.now() }); save(); },
+    async delComment(id) { db.comments = db.comments.filter(c => c.id !== id); save(); },
     async followers(id) { return db.follows.filter(f => f.b === id).length; },
     async follow(uid, id, on) { db.follows = db.follows.filter(f => !(f.a === uid && f.b === id)); if (on) db.follows.push({ a: uid, b: id }); save(); },
     async uploadAvatar(uid, blob) { return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); },
@@ -481,14 +562,16 @@ $("fs").addEventListener("click", () => {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else $("player").requestFullscreen?.().catch(() => {});
 });
-$("like").addEventListener("click", async () => {
-  const v = now, mais = !liked.has(v.id);
+async function toggleLike(v, paint) {
+  const mais = !liked.has(v.id);
   mais ? liked.add(v.id) : liked.delete(v.id);
   store("vaka-curtidas", [...liked]);
   v.likes = Math.max(0, (v.likes || 0) + (mais ? 1 : -1));
-  paintLike();
-  try { const n = await api.like(v.id, mais); if (typeof n === "number") { v.likes = n; if (now === v) paintLike(); } } catch {}
-});
+  paint();
+  try { const n = await api.like(v.id, mais); if (typeof n === "number") { v.likes = n; paint(); } } catch {}
+}
+$("like").addEventListener("click", () => { const v = now; toggleLike(v, () => { if (now === v) paintLike(); }); });
+$("comment").addEventListener("click", () => openComments(now));
 $("share").addEventListener("click", async () => {
   const u = now.profiles?.username || now._user;
   const link = pageUrl(u + "/" + now.id);
@@ -542,10 +625,19 @@ let me = null, myProf = null;
 const app = $("app");
 let flash = ""; // mensagem para a próxima tela
 
-function nav() {
-  $("nav").innerHTML = me
+const ICON = {
+  home: '<path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/>',
+  vid: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm6 4v8l6-4z"/>',
+  add: '<path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 4v4H7v2h4v4h2v-4h4v-2h-4V7z"/>',
+  user: '<path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.500-4-6-9-6z"/>',
+};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+function nav(h) {
+  const tabs = [["", "home", "Início"], ["para-voce", "vid", "Vídeos"], [me ? "painel" : "criar", "add", "Postar"], [me ? myProf?.username || "painel" : "entrar", "user", me ? "Perfil" : "Entrar"]];
+  $("tabs").innerHTML = tabs.map(([to, ic, nome]) => `<a href="#${esc(to)}" ${h === to ? 'aria-current="page"' : ""}>${svg(ic)}${nome}</a>`).join("");
+  $("nav").innerHTML = `<a class="btn sm dk" href="#">Início</a><a class="btn sm dk" href="#para-voce">▶ Vídeos</a>` + (me
     ? `${myProf?.is_admin ? `<a class="btn sm" href="#admin">Admin</a>` : ""}<a class="btn sm hot" href="#painel">Meu painel</a>`
-    : `<a class="btn sm" href="#entrar">Entrar</a><a class="btn sm hot" href="#criar">Criar conta</a>`;
+    : `<a class="btn sm" href="#entrar">Entrar</a><a class="btn sm hot" href="#criar">Criar conta</a>`);
 }
 
 async function viewHome() {
@@ -555,7 +647,7 @@ async function viewHome() {
   <div class="hero"><div class="wrap">
     <h1>VAKA HIGHLIGHTS</h1>
     <p class="lead">Sua página de highlights. Cole o link do YouTube e o vídeo toca aqui dentro, com a sua cara.</p>
-    <div class="links">${me ? `<a class="btn hot" href="#painel">Ir para o meu painel</a>`
+    <div class="links"><a class="btn" href="#para-voce">▶ Assistir vídeos</a>${me ? `<a class="btn hot" href="#painel">Ir para o meu painel</a>`
       : `<a class="btn hot" href="#criar">Criar minha página</a><a class="btn" href="#entrar">Já tenho conta</a>`}</div>
   </div></div>
   <div class="wrap">
@@ -569,6 +661,178 @@ async function viewHome() {
   </div>`;
   if (latest.length) gridWithChips($("latest"), latest, { who: 1 });
   else $("latest").innerHTML = `<div class="empty">Ainda não tem vídeos. Crie sua conta e poste o primeiro.</div>`;
+}
+
+/* ---------- comentários ---------- */
+function ago(d) {
+  const s = Math.max(0, (Date.now() - new Date(d)) / 1000);
+  if (s < 60) return "agora";
+  if (s < 3600) return Math.floor(s / 60) + " min";
+  if (s < 86400) return Math.floor(s / 3600) + " h";
+  if (s < 2592000) return Math.floor(s / 86400) + " d";
+  return new Date(d).toLocaleDateString("pt-BR");
+}
+let cvid = null, cpaint = null;
+async function openComments(v, onCount) {
+  cvid = v; cpaint = onCount;
+  $("ctitle").textContent = "Comentários";
+  $("clist").innerHTML = `<li><span></span><p>Carregando…</p></li>`;
+  $("cfoot").innerHTML = me
+    ? `<form id="cform"><input id="ctext" maxlength="300" placeholder="Escreva um comentário" aria-label="Seu comentário" autocomplete="off" required><button class="btn hot" id="csend">Enviar</button></form><p class="msg err" id="cmsg" role="alert"></p>`
+    : `<a class="btn hot" style="width:100%" href="#entrar">Entre para comentar</a>`;
+  $("cform")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const body = $("ctext").value.trim();
+    if (!body) return;
+    $("csend").disabled = true; $("cmsg").textContent = "";
+    try { await api.addComment(me.userId, v.id, body); $("ctext").value = ""; await loadComments(); $("clist").scrollTop = 0; }
+    catch (err) { $("cmsg").textContent = ptError(err); }
+    $("csend").disabled = false;
+  });
+  $("cdlg").showModal();
+  await loadComments();
+}
+async function loadComments() {
+  const v = cvid;
+  let list;
+  try { list = await api.comments(v.id); }
+  catch (err) { if (cvid === v) $("clist").innerHTML = `<li><span></span><p>${esc(ptError(err))}</p></li>`; return; }
+  if (cvid !== v) return;
+  v.nc = list.length;
+  cpaint?.();
+  $("ctitle").textContent = list.length ? `Comentários (${list.length})` : "Comentários";
+  $("clist").innerHTML = list.map(c => `<li>${av(c.profiles, "xs")}
+      <div><a href="#${esc(c.profiles?.username)}">@${esc(c.profiles?.username)}</a><small>${ago(c.created_at)}</small><p>${esc(c.body)}</p></div>
+      ${me && (c.user_id === me.userId || v.user_id === me.userId || myProf?.is_admin) ? `<button data-delc="${c.id}">Apagar</button>` : "<span></span>"}</li>`).join("")
+    || `<li><span></span><p>Nenhum comentário ainda. Seja o primeiro!</p></li>`;
+}
+$("clist").addEventListener("click", async e => {
+  const b = e.target.closest("[data-delc]");
+  if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Confirmar?"; return; }
+  b.disabled = true;
+  try { await api.delComment(+b.dataset.delc); await loadComments(); } catch (err) { $("cmsg").textContent = ptError(err); }
+});
+$("cclose").addEventListener("click", () => $("cdlg").close());
+$("cdlg").addEventListener("click", e => { if (e.target === $("cdlg")) $("cdlg").close(); });
+
+/* ---------- aba Vídeos (desliza para o próximo) ---------- */
+let leave = null; // limpeza ao sair da aba
+let sound = true;
+const BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>';
+const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.400 1.200l-6.700-3.400a3 3 0 0 0 0-1.600l6.700-3.400A3 3 0 1 0 15 7l-6.700 3.400a3 3 0 1 0 0 3.200L15 17a3 3 0 1 0 3-1z"/></svg>';
+const SPK = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/>${on ? '<path d="M14 8a5 5 0 0 1 0 8zM14 4.500v2a6 6 0 0 1 0 11v2a8 8 0 0 0 0-15z"/>' : '<path d="m15 9.400 1.400-1.400 2.100 2.100L20.600 8 22 9.400 19.900 11.500 22 13.600 20.600 15l-2.100-2.100L16.400 15 15 13.600l2.100-2.100z"/>'}</svg>`;
+
+async function viewFeed(token) {
+  const first = await api.feed();
+  if (token !== busy) return;
+  if (!first.length) { app.innerHTML = `<div class="wrap"><section><div class="empty">Ainda não tem vídeos. Poste o primeiro!</div></section></div>`; return; }
+  document.body.classList.add("feeding");
+  app.innerHTML = `<div class="feed" id="feed" tabindex="0" aria-label="Vídeos"></div>`;
+  const feed = $("feed"), items = [];
+  let cur = null, pl = null, more = true, loading = false, gone = false;
+
+  const paint = s => {
+    const v = s._v, L = s.querySelector("[data-a=like]");
+    L.classList.toggle("on", liked.has(v.id)); L.setAttribute("aria-pressed", liked.has(v.id));
+    L.lastElementChild.textContent = fmt(v.likes);
+    s.querySelector("[data-a=com]").lastElementChild.textContent = fmt(v.nc);
+  };
+  const paintSound = () => feed.querySelectorAll("[data-a=snd]").forEach(b => {
+    b.innerHTML = SPK(sound) + `<span>${sound ? "Som" : "Ligar som"}</span>`;
+  });
+  const add = list => list.forEach(v => {
+    const s = document.createElement("article"), u = esc(v.profiles?.username || "");
+    s.className = "slide"; s._v = v;
+    s.innerHTML = `<img class="bg" src="${thumb(v.youtube_id)}" alt="">
+      <div class="stage"><div class="yt"></div><img class="poster" src="${thumb(v.youtube_id)}" alt="">
+        <div class="ytbar"><span class="brand">VAKA <b>HIGHLIGHTS</b></span></div>
+        <button class="tap" data-a="tap" aria-label="Pausar ou tocar"><span class="play"></span></button></div>
+      <div class="finfo"><a href="#${u}">@${u}</a><p>${esc(v.title || "")}</p>${v.game ? `<span class="g">${esc(v.game)}</span>` : ""}</div>
+      <div class="side">
+        <button data-a="like" aria-label="Curtir">${HEART}<span></span></button>
+        <button data-a="com" aria-label="Comentários">${BUBBLE}<span></span></button>
+        <button data-a="share" aria-label="Copiar link">${SHARE}<span>Link</span></button>
+        <button data-a="snd" aria-label="Ligar ou desligar o som"></button></div>`;
+    feed.append(s); items.push(s); paint(s); io.observe(s);
+  });
+  const kill = () => {
+    try { pl?.destroy(); } catch {}
+    pl = null;
+    if (cur?._v) { const st = cur.querySelector(".stage"); st.classList.remove("on", "paused"); st.querySelector("iframe,.yt")?.remove(); st.insertAdjacentHTML("afterbegin", '<div class="yt"></div>'); }
+  };
+  const loadMore = async () => {
+    if (loading || !more) return;
+    loading = true;
+    try {
+      const list = await api.feed(items[items.length - 1]._v.id);
+      if (gone) return;
+      if (list.length) { add(list); paintSound(); } else {
+        more = false;
+        feed.insertAdjacentHTML("beforeend", `<div class="slide end"><h2>Você viu tudo!</h2><button class="btn hot" id="again2">Voltar ao começo</button><a class="btn" href="#${me ? "painel" : "criar"}">Postar um vídeo</a></div>`);
+        io.observe(feed.lastElementChild);
+        $("again2").addEventListener("click", () => feed.scrollTo({ top: 0 }));
+      }
+    } catch {} finally { loading = false; }
+  };
+  const activate = async s => {
+    if (cur === s) return;
+    kill(); cur = s;
+    if (!s._v) return;
+    if (items.indexOf(s) >= items.length - 3) loadMore();
+    await loadYT();
+    if (gone || cur !== s) return;
+    const v = s._v, st = s.querySelector(".stage");
+    const p = pl = new YT.Player(st.querySelector(".yt"), {
+      videoId: v.youtube_id,
+      host: "https://www.youtube-nocookie.com",
+      playerVars: { autoplay: 1, controls: 0, disablekb: 1, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3, mute: sound ? 0 : 1 },
+      events: {
+        onReady: () => {
+          if (pl !== p) return;
+          p.playVideo();
+          // navegador bloqueou tocar com som: começa mudo e a pessoa liga
+          setTimeout(() => { if (pl === p && !st.classList.contains("on") && !st.classList.contains("paused")) { sound = false; paintSound(); p.mute(); p.playVideo(); } }, 1800);
+        },
+        onStateChange: e => {
+          if (pl !== p) return;
+          if (e.data === 1) {
+            st.classList.add("on"); st.classList.remove("paused");
+            if (!seen.has(v.id)) { seen.add(v.id); v.views++; api.view(v.id).catch(() => {}); }
+          }
+          if (e.data === 2) st.classList.add("paused");
+          if (e.data === 0) { p.seekTo(0); p.playVideo(); } // repete igual TikTok
+        },
+        onError: () => { if (pl === p && !st.querySelector(".oops")) st.insertAdjacentHTML("beforeend", '<div class="oops">Este vídeo não está disponível. Deslize para o próximo.</div>'); },
+      },
+    });
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) activate(e.target); }), { root: feed, threshold: 0.6 });
+
+  feed.addEventListener("click", async e => {
+    const b = e.target.closest("[data-a]"), s = e.target.closest(".slide");
+    if (!b) return;
+    const v = s._v, a = b.dataset.a;
+    if (a === "tap") {
+      if (s !== cur || !pl?.getPlayerState) return;
+      if (pl.getPlayerState() === 1) pl.pauseVideo(); else pl.playVideo();
+    }
+    if (a === "like") toggleLike(v, () => paint(s));
+    if (a === "com") openComments(v, () => paint(s));
+    if (a === "snd") { sound = !sound; paintSound(); if (pl?.mute) { sound ? pl.unMute() : pl.mute(); if (sound) pl.playVideo(); } }
+    if (a === "share") {
+      const link = pageUrl(v.profiles?.username + "/" + v.id), t = b.lastElementChild;
+      try { await navigator.clipboard.writeText(link); t.textContent = "Copiado!"; } catch { t.textContent = "Não deu"; }
+      setTimeout(() => { t.textContent = "Link"; }, 2000);
+    }
+  });
+  feed.addEventListener("keydown", e => {
+    const d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (d) { e.preventDefault(); feed.scrollBy({ top: d * feed.clientHeight, behavior: "smooth" }); }
+  });
+  leave = () => { gone = true; io.disconnect(); kill(); document.body.classList.remove("feeding"); };
+  add(first); paintSound(); activate(items[0]);
+  feed.focus({ preventScroll: true });
 }
 
 async function viewProfile(username, vid) {
@@ -586,11 +850,12 @@ async function viewProfile(username, vid) {
   const f = vids[0];
   if (f) pool.set(f.id, f);
   const total = vids.reduce((s, v) => s + (v.views || 0), 0);
+  const totalLikes = vids.reduce((s, v) => s + (v.likes || 0), 0);
   app.innerHTML = `
   <div class="hero"><div class="wrap">
     ${av(p)}
     <h1>${esc(p.display_name || p.username)}</h1>
-    <p class="handle">@${esc(p.username)} · ${vids.length} ${vids.length === 1 ? "vídeo" : "vídeos"} · ${fmt(total)} visualizações${fol === null ? "" : ` · <span id="nfol">${folTxt()}</span>`}</p>
+    <p class="handle">@${esc(p.username)} · ${vids.length} ${vids.length === 1 ? "vídeo" : "vídeos"} · ${fmt(total)} visualizações · ${fmt(totalLikes)} ${totalLikes === 1 ? "curtida" : "curtidas"}${fol === null ? "" : ` · <span id="nfol">${folTxt()}</span>`}</p>
     ${fol === null || isMe ? "" : `<p style="margin:16px 0 0"><button class="btn" id="fol"></button></p><p class="msg err" id="folmsg" role="alert"></p>`}
     <p class="lead">${esc(p.bio)}</p>
     <div class="links">${linkBtns(p)}</div>
@@ -887,7 +1152,7 @@ async function viewAdmin() {
   app.querySelectorAll("[data-ok]").forEach(b => b.addEventListener("click", async () => { await api.delReport(+b.dataset.ok); viewAdmin(); }));
 }
 
-/* ---------- rotas: #  #entrar  #criar  #recuperar  #nova-senha  #painel  #admin  #usuario  #usuario/idDoVideo ---------- */
+/* ---------- rotas: #  #entrar  #criar  #recuperar  #nova-senha  #painel  #admin  #para-voce  #usuario  #usuario/idDoVideo ---------- */
 let busy = 0;
 async function route() {
   const token = ++busy;
@@ -905,8 +1170,10 @@ async function route() {
   me = await api.session();
   myProf = me ? await api.profileById(me.userId).catch(() => null) : null;
   if (token !== busy) return;
-  nav();
+  leave?.(); leave = null;
+  nav(h.split("/")[0]);
   setColor();
+  if ($("cdlg").open) $("cdlg").close();
   if ($("dlg").open) $("dlg").close();
   window.scrollTo(0, 0);
   try {
@@ -915,6 +1182,7 @@ async function route() {
     else if (h === "criar") me ? (location.hash = "painel") : viewSignup();
     else if (h === "recuperar") viewRecover();
     else if (h === "nova-senha") viewNewPass();
+    else if (h === "para-voce") await viewFeed(token);
     else if (h === "painel") await viewPanel();
     else if (h === "admin") await viewAdmin();
     else { const [u, vid] = h.split("/"); await viewProfile(u, vid); }
