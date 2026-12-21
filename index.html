@@ -134,6 +134,11 @@ dialog::backdrop{background:#000d}
 .ytbar{color:var(--ink);position:absolute;top:8px;left:8px;width:clamp(190px,32%,280px);height:62px;background:var(--deep);
   border-radius:12px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 10px #0006}
 .ytbar .brand{font-size:20px}
+/* camadas transparentes: o logo e o título do YouTube aparecem, mas não são clicáveis */
+.ytlock{position:absolute;right:44px;bottom:14px;width:106px;height:44px;z-index:2;cursor:default}
+.ytlock.t{right:165px;left:8px;top:8px;bottom:auto;width:auto;height:50px;z-index:1}
+.player{container-type:inline-size}
+@container (max-width:600px){.ytlock:not(.t){right:28px;bottom:6px;width:102px;height:42px}}
 .ended{position:absolute;inset:0;z-index:3;background:var(--deep);display:grid;place-items:center}
 .ended[hidden]{display:none}
 .dbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
@@ -169,6 +174,7 @@ dialog::backdrop{background:#000d}
     <div id="yt"></div>
     <!-- selo por cima da foto e do nome do canal -->
     <div class="ytbar"><span class="brand">VAKA <b>HIGHLIGHTS</b></span></div>
+    <div class="ytlock" aria-hidden="true"></div><div class="ytlock t" aria-hidden="true"></div>
     <!-- tela de fim própria (cobre as sugestões do canal) -->
     <div class="ended" id="ended" hidden><button class="btn hot" id="again">↺ Assistir de novo</button></div>
   </div>
