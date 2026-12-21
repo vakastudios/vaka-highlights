@@ -4,16 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VAKA HIGHLIGHTS</title>
+<meta name="description" content="Sua página de highlights. Cole o link do YouTube e o vídeo toca aqui dentro, com a sua cara.">
+<meta name="theme-color" content="#071436">
+<!-- card ao compartilhar (Discord, WhatsApp, Twitter...) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VAKA HIGHLIGHTS">
+<meta property="og:title" content="VAKA HIGHLIGHTS">
+<meta property="og:description" content="Os melhores lances, jogadas e momentos. Assista aqui.">
+<meta property="og:image" content="https://vakastudios.github.io/vaka-highlights/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- ícone e app -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap">
 <style>
-:root{--bg:#0b1f4d;--deep:#071436;--card:#13295e;--line:#ffffff22;--ink:#f4f6fb;--muted:#b9c3dc;--hot:#ff5a1f;--bad:#ff8a8a}
+:root{--bg:#0b1f4d;--deep:#071436;--card:#13295e;--line:#ffffff22;--ink:#f4f6fb;--muted:#b9c3dc;--hot:#ff5a1f;--bad:#ff8a8a;--good:#8be0a8}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit}
 .wrap{max-width:1100px;width:100%;margin:0 auto;padding:0 max(16px,4vw)}
 main{flex:1}
+svg.i{width:16px;height:16px;fill:currentColor;flex:none}
 
 .demo{background:var(--hot);color:var(--deep);font-weight:600;font-size:14px;text-align:center;padding:8px 16px}
 .top{background:var(--deep);border-bottom:1px solid var(--line)}
@@ -26,23 +42,29 @@ main{flex:1}
   font:600 15px/1.2 Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .btn.hot{background:var(--hot);color:var(--deep);border-color:var(--hot)}
 .btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
 .btn:hover{filter:brightness(1.12)}
-.btn:focus-visible,input:focus-visible,textarea:focus-visible,.card:focus-visible,.feat:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.card:focus-visible,.feat:focus-visible,.chip:focus-visible,.sw:focus-visible,.fsb:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .btn[disabled]{opacity:.5;cursor:default}
 
 .hero{background:var(--deep);padding:48px 0 40px;text-align:center}
-.avatar{width:104px;height:104px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;
+.avatar{width:104px;height:104px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;overflow:hidden;flex:none;
   background:var(--hot);color:var(--deep);font:60px/1 Anton,Impact,sans-serif;border:4px solid var(--ink);text-transform:uppercase}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .avatar.sm{width:52px;height:52px;font-size:28px;border-width:2px;margin:0}
+.avatar.xs{width:28px;height:28px;font-size:15px;border-width:1px;margin:0}
 h1{font:clamp(40px,8vw,64px)/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em}
 .lead{color:var(--muted);margin:10px auto 24px;max-width:48ch}
 .handle{color:var(--muted);margin:4px 0 0}
 .links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.links svg{width:18px;height:18px;fill:currentColor}
 
 section{padding:36px 0}
 h2{font:30px/1.05 Anton,Impact,sans-serif;margin:0 0 18px;letter-spacing:.01em}
 .empty{background:var(--card);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chip{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px/1 Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--hot);color:var(--deep);border-color:var(--hot)}
 
 .feat{display:block;width:100%;position:relative;border:0;padding:0;cursor:pointer;border-radius:18px;overflow:hidden;
   aspect-ratio:16/9;background:#000;color:var(--ink);text-align:left}
@@ -52,13 +74,17 @@ h2{font:30px/1.05 Anton,Impact,sans-serif;margin:0 0 18px;letter-spacing:.01em}
 .play{position:absolute;top:50%;left:50%;translate:-50% -50%;width:76px;height:76px;border-radius:50%;background:var(--hot);display:grid;place-items:center;box-shadow:0 8px 30px #0008}
 .play::after{content:"";border-left:24px solid var(--deep);border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
-.card{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;display:block;text-decoration:none}
+.card{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;display:flex;flex-direction:column}
 .card .th{position:relative;aspect-ratio:16/9;background:#000}
 .card .play{width:52px;height:52px}
 .card .play::after{border-left-width:17px;border-top-width:11px;border-bottom-width:11px;margin-left:4px}
 .card p{margin:0;padding:12px 14px 4px;font-weight:600;line-height:1.3}
-.card small{display:block;padding:0 14px 14px;color:var(--muted)}
 .card:hover .play,.feat:hover .play{background:var(--ink)}
+.g{position:absolute;left:8px;top:8px;background:#000c;color:#fff;font:700 12px/1 Inter,sans-serif;padding:5px 8px;border-radius:6px}
+.rank{position:absolute;right:8px;top:8px;background:var(--hot);color:var(--deep);font:20px/1 Anton,Impact,sans-serif;padding:4px 10px;border-radius:6px}
+.stats{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px;padding:2px 14px 14px;margin-top:auto}
+.stats span{display:inline-flex;align-items:center;gap:4px}
+.stats svg{width:14px;height:14px;fill:currentColor}.stats i{font-style:normal}
 
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
 .person{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px;text-decoration:none}
@@ -69,9 +95,10 @@ h2{font:30px/1.05 Anton,Impact,sans-serif;margin:0 0 18px;letter-spacing:.01em}
 form{display:grid;gap:14px}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
 label small{font-weight:400;color:var(--muted)}
-input,textarea{font:16px/1.4 Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--deep);color:var(--ink);width:100%}
+input,textarea,select{font:16px/1.4 Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--deep);color:var(--ink);width:100%}
+select.sm{padding:6px 10px;font-size:14px;width:auto;min-height:36px}
 textarea{resize:vertical;min-height:80px}
-.msg{margin:0;font-weight:600}.msg.err{color:var(--bad)}.msg.ok{color:#8be0a8}
+.msg{margin:0;font-weight:600}.msg:empty{display:none}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
 .alt{color:var(--muted);text-align:center;margin:16px 0 0}
 
 .dash{display:grid;gap:24px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;padding:32px 0}
@@ -80,19 +107,25 @@ textarea{resize:vertical;min-height:80px}
 .mine h1{font-size:clamp(32px,5vw,44px)}
 .share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--muted);margin:0 0 24px}
 .share code{background:var(--deep);padding:6px 10px;border-radius:8px;color:var(--ink);overflow-wrap:anywhere}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
 .vlist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
 .vlist li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;background:var(--deep);border-radius:12px;padding:8px}
 .vlist img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block}
 .vlist .tt{font-weight:600;line-height:1.3}
+.vlist .sub{color:var(--muted);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.vlist .sub svg{width:13px;height:13px;fill:currentColor}
 .vlist .tag{display:inline-block;background:var(--hot);color:var(--deep);font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;margin-bottom:4px}
-.vlist .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
-@media(min-width:560px){.vlist li{grid-template-columns:120px minmax(0,1fr) auto}.vlist .acts{grid-column:auto}}
+.vlist .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(min-width:620px){.vlist li{grid-template-columns:120px minmax(0,1fr) auto}.vlist .acts{grid-column:auto;justify-content:flex-end}}
+.avrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;outline-offset:2px}
+.sw[aria-pressed=true]{border-color:var(--ink)}
 
 footer{background:var(--deep);color:var(--muted);text-align:center;padding:24px 16px;font-size:14px}
 
-dialog{border:0;padding:0;background:transparent;width:min(1000px,94vw);max-width:none;overflow:visible}
+dialog{border:0;padding:0;background:transparent;width:min(1000px,94vw);max-width:none;overflow:visible;color:var(--ink)}
 dialog::backdrop{background:#000d}
 .player{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;position:relative}
 .player iframe{width:100%;height:100%;border:0;display:block}
@@ -101,20 +134,26 @@ dialog::backdrop{background:#000d}
 .ytbar{color:var(--ink);position:absolute;top:8px;left:8px;width:clamp(190px,32%,280px);height:62px;background:var(--deep);
   border-radius:12px;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 10px #0006}
 .ytbar .brand{font-size:20px}
-.dbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
-.dbar .dtitle{margin:0}
-.fsb{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.fsb:hover{background:var(--hot);color:var(--deep)}.fsb svg{width:22px;height:22px;fill:currentColor}
 .ended{position:absolute;inset:0;z-index:3;background:var(--deep);display:grid;place-items:center}
 .ended[hidden]{display:none}
-.dtitle{color:var(--ink);font:24px/1.1 Anton,Impact,sans-serif;margin:14px 0 0}
+.dbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.dtitle{font:24px/1.1 Anton,Impact,sans-serif;margin:0}
+.dacts{display:flex;gap:8px;flex-wrap:wrap}
+.fsb{min-width:44px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 14px/1 Inter,sans-serif}
+.fsb:hover{filter:brightness(1.2)}.fsb svg{width:20px;height:20px;fill:currentColor}
+.fsb.on{background:var(--hot);color:var(--deep);border-color:var(--hot)}
+.rform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.rform[hidden]{display:none}
+.rform select{width:auto;flex:1 1 220px}
+.dmsg{margin:10px 0 0;font-weight:600;color:var(--good)}.dmsg:empty{display:none}
 .close{position:absolute;top:-52px;right:0;width:44px;height:44px;border-radius:50%;border:0;background:var(--hot);color:var(--deep);font:700 24px/1 Inter,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.card,.feat{transition:transform .15s}.card:hover,.feat:hover{transform:translateY(-3px)}}
 </style>
 </head>
 <body>
 
-<div class="demo" id="demo" hidden>Modo de teste: contas e vídeos ficam só neste navegador. Para valer, configure o Supabase no arquivo config.js.</div>
+<div class="demo" id="demo" hidden>Modo de teste: contas e vídeos ficam só neste navegador.</div>
 <div class="top"><div class="wrap">
   <a class="brand" href="#">VAKA <b>HIGHLIGHTS</b></a>
   <nav class="nav" id="nav"></nav>
@@ -128,13 +167,29 @@ dialog::backdrop{background:#000d}
   <button class="close" id="close" aria-label="Fechar">×</button>
   <div class="player" id="player">
     <div id="yt"></div>
-    <!-- barra própria por cima do topo do player (onde aparece o canal) -->
+    <!-- selo por cima da foto e do nome do canal -->
     <div class="ytbar"><span class="brand">VAKA <b>HIGHLIGHTS</b></span></div>
     <!-- tela de fim própria (cobre as sugestões do canal) -->
     <div class="ended" id="ended" hidden><button class="btn hot" id="again">↺ Assistir de novo</button></div>
   </div>
   <div class="dbar"><p class="dtitle" id="dtitle"></p>
-    <button class="fsb" id="fs" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button></div>
+    <div class="dacts">
+      <button class="fsb" id="like" aria-label="Curtir" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.5.9-1.4 2.3-2.5 4.4-2.5 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg><span id="likes">0</span></button>
+      <button class="fsb" id="share" aria-label="Copiar link deste vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg><span id="sharet">Link</span></button>
+      <button class="fsb" id="report" aria-label="Denunciar vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9l.4 2H20v9h-6l-.4-2H7v8z"/></svg></button>
+      <button class="fsb" id="fs" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button>
+    </div>
+  </div>
+  <form class="rform" id="rform" hidden>
+    <select id="rwhy" aria-label="Motivo da denúncia">
+      <option>Conteúdo ofensivo ou impróprio</option>
+      <option>Vídeo não é dessa pessoa</option>
+      <option>Spam ou propaganda</option>
+      <option>Outro problema</option>
+    </select>
+    <button class="btn sm hot">Enviar denúncia</button>
+  </form>
+  <p class="dmsg" id="dmsg" role="status"></p>
 </dialog>
 
 <script src="config.js"></script>
@@ -144,9 +199,15 @@ dialog::backdrop{background:#000d}
 /* ---------- utilidades ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const RESERVED = ["entrar", "criar", "painel"];
-const thumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const pageUrl = u => location.origin + location.pathname + "#" + u;
+const RESERVED = ["entrar", "criar", "painel", "recuperar", "admin"];
+const GAMES = ["CS2", "Valorant", "Fortnite", "League of Legends", "Free Fire", "Minecraft", "GTA", "Rocket League", "Apex", "Call of Duty", "Outro"];
+const COLORS = ["#ff5a1f", "#ff2e63", "#ffc400", "#2ee66b", "#3ec6ff", "#b36bff"];
+const BASE = location.origin + location.pathname;
+const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+const pageUrl = u => BASE + "#" + u;
+const fmt = n => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(".", ",") + " mil" : String(n || 0));
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>';
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.5.9-1.4 2.3-2.5 4.4-2.5 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
 
 function videoId(link) {
   link = String(link).trim();
@@ -156,78 +217,123 @@ function videoId(link) {
 async function ytTitle(id) {
   try {
     const r = await fetch("https://noembed.com/embed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
-    const j = await r.json();
-    return j.title || "";
+    return (await r.json()).title || "";
   } catch { return ""; }
 }
-// Deixa só links http(s). Número de WhatsApp vira wa.me
 function normLink(k, v) {
   v = String(v || "").trim();
   if (!v) return "";
   if (k === "whatsapp" && /^\+?[\d\s().-]{8,}$/.test(v)) return "https://wa.me/" + v.replace(/\D/g, "");
   if (k === "instagram" && /^@?[\w.]+$/.test(v)) return "https://instagram.com/" + v.replace("@", "");
   if (k === "tiktok" && /^@?[\w.]+$/.test(v)) return "https://tiktok.com/@" + v.replace("@", "");
+  if (k === "steam" && /^\d{17}$/.test(v)) return "https://steamcommunity.com/profiles/" + v;
+  if (k === "steam" && /^[\w-]{2,32}$/.test(v)) return "https://steamcommunity.com/id/" + v;
   if (!/^https?:\/\//i.test(v)) v = "https://" + v;
   return v;
 }
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
+const safeImg = u => /^(https:\/\/|data:image\/)/i.test(u || "") ? u : "";
+const safeColor = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : COLORS[0];
+const setColor = c => document.documentElement.style.setProperty("--hot", safeColor(c));
+const av = (p, cls = "") => {
+  const img = safeImg(p?.avatar_url);
+  return `<span class="avatar ${cls}">${img ? `<img src="${esc(img)}" alt="">` : esc((p?.display_name || p?.username || "?")[0])}</span>`;
+};
+function store(k, v) {
+  try { if (v === undefined) return JSON.parse(localStorage.getItem(k)) || []; localStorage.setItem(k, JSON.stringify(v)); }
+  catch { return []; }
+}
 
 function ptError(e) {
   const m = String(e?.message || e);
   const map = [
     [/invalid login/i, "E-mail ou senha errados."],
     [/already registered|already exists/i, "Esse e-mail já tem conta. Tente entrar."],
-    [/not confirmed/i, "Confirme seu e-mail antes de entrar (veja sua caixa de entrada)."],
+    [/not confirmed/i, "Confirme seu e-mail antes de entrar (veja sua caixa de entrada e o spam)."],
+    [/should be different|same.*password/i, "A senha nova precisa ser diferente da antiga."],
     [/password.*(6|short|least)/i, "A senha precisa de pelo menos 6 caracteres."],
-    [/rate limit/i, "Muitas tentativas seguidas. Espere alguns minutos e tente de novo."],
+    [/rate limit|too many|security purposes/i, "Muitas tentativas seguidas. Espere alguns minutos e tente de novo."],
     [/duplicate key.*username|profiles_username/i, "Esse nome de usuário já está em uso."],
     [/valid email|invalid.*email/i, "E-mail inválido."],
-    [/could not find the table|schema cache|does not exist/i, "O banco de dados ainda não foi criado. Rode o arquivo supabase.sql no SQL Editor do Supabase."],
+    [/payload too large|exceeded the maximum|too large/i, "A foto ficou grande demais. Tente outra imagem."],
+    [/could not find|schema cache|does not exist|column/i, "O banco de dados precisa ser atualizado. Rode o arquivo supabase-atualizacao-2.sql no Supabase."],
     [/failed to fetch|network/i, "Sem conexão com o servidor. Verifique a internet."],
   ];
   for (const [re, t] of map) if (re.test(m)) return t;
   return "Algo deu errado: " + m;
 }
 
-/* ---------- dados: Supabase de verdade ---------- */
+async function shrink(file) {
+  const img = await createImageBitmap(file);
+  const s = Math.min(img.width, img.height), c = document.createElement("canvas");
+  c.width = c.height = 256;
+  c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+  let b = await new Promise(r => c.toBlob(r, "image/webp", 0.85));
+  if (!b || b.type !== "image/webp") b = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  return b;
+}
+
+/* ---------- dados: Supabase ---------- */
 function supaApi() {
   const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
   const ok = ({ data, error }) => { if (error) throw error; return data; };
+  const P = "profiles(username,display_name,avatar_url,color)";
   return {
     demo: false,
     async session() { const { data } = await sb.auth.getSession(); return data.session ? { userId: data.session.user.id } : null; },
-    onAuth(fn) { sb.auth.onAuthStateChange(() => fn()); },
+    onAuth(fn) { sb.auth.onAuthStateChange(ev => fn(ev)); },
     async signUp(email, password, username, name) {
-      const { data, error } = await sb.auth.signUp({ email, password,
-        options: { data: { username, display_name: name }, emailRedirectTo: location.origin + location.pathname + "#painel" } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username, display_name: name }, emailRedirectTo: BASE } });
       if (error) throw error;
       return { needsConfirm: !data.session };
     },
     async signIn(email, password) { ok(await sb.auth.signInWithPassword({ email, password })); },
     async signOut() { await sb.auth.signOut(); },
+    async resetPassword(email) { ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: BASE })); },
+    async updatePassword(password) { ok(await sb.auth.updateUser({ password })); },
     async usernameTaken(u) { return !!ok(await sb.from("profiles").select("id").eq("username", u).maybeSingle()); },
     async profileByName(u) { return ok(await sb.from("profiles").select("*").eq("username", u).maybeSingle()); },
     async profileById(id) { return ok(await sb.from("profiles").select("*").eq("id", id).maybeSingle()); },
-    async profiles() { return ok(await sb.from("profiles").select("username,display_name").order("created_at", { ascending: false }).limit(60)); },
-    async latest() { return ok(await sb.from("videos").select("*, profiles(username,display_name)").order("created_at", { ascending: false }).limit(8)); },
+    async profiles() { return ok(await sb.from("profiles").select("id,username,display_name,avatar_url,color").order("created_at", { ascending: false }).limit(60)); },
+    async latest(n = 12) { return ok(await sb.from("videos").select("*," + P).order("created_at", { ascending: false }).limit(n)); },
+    async top() {
+      const since = new Date(Date.now() - 7 * 864e5).toISOString();
+      return ok(await sb.from("videos").select("*," + P).gte("created_at", since).order("likes", { ascending: false }).order("views", { ascending: false }).limit(4));
+    },
     async videos(uid) { return ok(await sb.from("videos").select("*").eq("user_id", uid).order("position").order("id")); },
-    async addVideo(uid, youtube_id, title, position) { ok(await sb.from("videos").insert({ user_id: uid, youtube_id, title, position })); },
+    async addVideo(uid, youtube_id, title, position, game) { ok(await sb.from("videos").insert({ user_id: uid, youtube_id, title, position, game })); },
+    async updateVideo(id, patch) { ok(await sb.from("videos").update(patch).eq("id", id)); },
     async delVideo(id) { ok(await sb.from("videos").delete().eq("id", id)); },
     async setPos(id, position) { ok(await sb.from("videos").update({ position }).eq("id", id)); },
     async saveProfile(uid, p) { ok(await sb.from("profiles").update(p).eq("id", uid)); },
+    async delProfile(id) { ok(await sb.from("profiles").delete().eq("id", id)); },
+    async view(id) { await sb.rpc("ver_video", { vid: id }); },
+    async like(id, mais) { return ok(await sb.rpc("curtir_video", { vid: id, mais })); },
+    async report(video_id, reason) { ok(await sb.from("reports").insert({ video_id, reason })); },
+    async reports() { return ok(await sb.from("reports").select("id,reason,created_at,video_id,videos(id,youtube_id,title,user_id,profiles(username))").order("created_at", { ascending: false })); },
+    async delReport(id) { ok(await sb.from("reports").delete().eq("id", id)); },
+    async uploadAvatar(uid, blob) {
+      const path = `${uid}/avatar.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+      ok(await sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: blob.type }));
+      return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+    },
   };
 }
 
-/* ---------- dados: modo de teste (só neste navegador) ---------- */
+/* ---------- dados: modo de teste (só neste navegador; abra com ?demo=1) ---------- */
 function demoApi() {
   const K = "vaka-demo";
   let db;
   try { db = JSON.parse(localStorage.getItem(K)); } catch {}
-  db = db || { users: {}, profiles: [], videos: [], session: null, seq: 1 };
+  db = db || {};
+  db = { users: {}, profiles: [], videos: [], reports: [], session: null, seq: 1, ...db };
+  db.reports = db.reports || [];
   const save = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch {} };
-  const fns = [], fire = () => fns.forEach(f => f());
+  const fns = [], fire = ev => fns.forEach(f => f(ev));
   const fail = m => { throw new Error(m); };
   const prof = id => db.profiles.find(p => p.id === id) || null;
+  const withP = v => ({ ...v, profiles: prof(v.user_id) });
+  const norm = v => ({ views: 0, likes: 0, game: "", created_at: Date.now(), ...v });
   return {
     demo: true,
     async session() { return db.session ? { userId: db.session } : null; },
@@ -237,46 +343,62 @@ function demoApi() {
       if (password.length < 6) fail("password should be at least 6");
       const id = "u" + db.seq++;
       db.users[email] = { password, id };
-      db.profiles.push({ id, username, display_name: name || username, bio: "", links: {}, created_at: Date.now() });
-      db.session = id; save(); fire();
+      db.profiles.push({ id, username, display_name: name || username, bio: "", links: {}, avatar_url: "", color: COLORS[0], is_admin: !db.profiles.length, created_at: Date.now() });
+      db.session = id; save(); fire("SIGNED_IN");
       return { needsConfirm: false };
     },
     async signIn(email, password) {
       const u = db.users[email];
       if (!u || u.password !== password) fail("Invalid login");
-      db.session = u.id; save(); fire();
+      db.session = u.id; save(); fire("SIGNED_IN");
     },
-    async signOut() { db.session = null; save(); fire(); },
+    async signOut() { db.session = null; save(); fire("SIGNED_OUT"); },
+    async resetPassword() {},
+    async updatePassword(p) { const e = Object.keys(db.users).find(k => db.users[k].id === db.session); if (e) db.users[e].password = p; save(); },
     async usernameTaken(u) { return db.profiles.some(p => p.username === u); },
     async profileByName(u) { return db.profiles.find(p => p.username === u) || null; },
     async profileById(id) { return prof(id); },
     async profiles() { return [...db.profiles].sort((a, b) => b.created_at - a.created_at); },
-    async latest() { return [...db.videos].sort((a, b) => b.id - a.id).slice(0, 8).map(v => ({ ...v, profiles: prof(v.user_id) })); },
-    async videos(uid) { return db.videos.filter(v => v.user_id === uid).sort((a, b) => a.position - b.position || a.id - b.id); },
-    async addVideo(uid, youtube_id, title, position) { db.videos.push({ id: db.seq++, user_id: uid, youtube_id, title, position }); save(); },
-    async delVideo(id) { db.videos = db.videos.filter(v => v.id !== id); save(); },
+    async latest(n = 12) { return db.videos.map(norm).sort((a, b) => b.id - a.id).slice(0, n).map(withP); },
+    async top() { return db.videos.map(norm).filter(v => v.created_at > Date.now() - 7 * 864e5).sort((a, b) => b.likes - a.likes || b.views - a.views).slice(0, 4).map(withP); },
+    async videos(uid) { return db.videos.map(norm).filter(v => v.user_id === uid).sort((a, b) => a.position - b.position || a.id - b.id); },
+    async addVideo(uid, youtube_id, title, position, game) { db.videos.push({ id: db.seq++, user_id: uid, youtube_id, title, position, game, views: 0, likes: 0, created_at: Date.now() }); save(); },
+    async updateVideo(id, patch) { Object.assign(db.videos.find(v => v.id === id), patch); save(); },
+    async delVideo(id) { db.videos = db.videos.filter(v => v.id !== id); db.reports = db.reports.filter(r => r.video_id !== id); save(); },
     async setPos(id, position) { const v = db.videos.find(v => v.id === id); if (v) v.position = position; save(); },
     async saveProfile(uid, p) { Object.assign(prof(uid), p); save(); },
+    async delProfile(id) { db.profiles = db.profiles.filter(p => p.id !== id); db.videos = db.videos.filter(v => v.user_id !== id); save(); },
+    async view(id) { const v = db.videos.find(v => v.id === id); if (v) { v.views = (v.views || 0) + 1; save(); } },
+    async like(id, mais) { const v = db.videos.find(v => v.id === id); v.likes = Math.max(0, (v.likes || 0) + (mais ? 1 : -1)); save(); return v.likes; },
+    async report(video_id, reason) { db.reports.push({ id: db.seq++, video_id, reason, created_at: Date.now() }); save(); },
+    async reports() { return db.reports.map(r => { const v = db.videos.find(x => x.id === r.video_id); return { ...r, videos: v ? withP(v) : null }; }).reverse(); },
+    async delReport(id) { db.reports = db.reports.filter(r => r.id !== id); save(); },
+    async uploadAvatar(uid, blob) { return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); },
   };
 }
 
+const wantDemo = new URLSearchParams(location.search).has("demo");
 const configured = window.CONFIG && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase;
-const api = configured ? supaApi() : demoApi();
+const api = configured && !wantDemo ? supaApi() : demoApi();
 $("demo").hidden = !api.demo;
 
-/* ---------- ícones dos links ---------- */
+/* ---------- links do perfil ---------- */
 const LINK_TYPES = [
   ["instagram", "Instagram", '<path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM16.5 2h-9A5.5 5.5 0 0 0 2 7.5v9A5.5 5.5 0 0 0 7.5 22h9a5.5 5.5 0 0 0 5.5-5.5v-9A5.5 5.5 0 0 0 16.5 2zm3.7 14.5a3.7 3.7 0 0 1-3.7 3.7h-9a3.7 3.7 0 0 1-3.7-3.7v-9a3.7 3.7 0 0 1 3.7-3.7h9a3.7 3.7 0 0 1 3.7 3.7z"/>'],
   ["tiktok", "TikTok", '<path d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.2 6.2 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.4 1.3V6.6a4.5 4.5 0 0 1-4.4-4.6z"/>'],
+  ["steam", "Steam", '<path d="M12 2a10 10 0 0 0-10 9.2l5.4 2.2a2.8 2.8 0 0 1 1.6-.5h.2l2.4-3.5v-.1a3.8 3.8 0 1 1 3.8 3.8h-.1l-3.4 2.4v.1a2.8 2.8 0 0 1-5.6.3L2.4 14.4A10 10 0 1 0 12 2zM8.3 17.2l-1.2-.5a2.1 2.1 0 1 0 1.1-2.8l1.3.5a1.5 1.5 0 1 1-1.2 2.8zm9.6-7.8a2.5 2.5 0 1 0-2.5 2.5 2.5 2.5 0 0 0 2.5-2.5zm-4.4 0a1.9 1.9 0 1 1 1.9 1.9 1.9 1.9 0 0 1-1.9-1.9z"/>'],
   ["whatsapp", "WhatsApp", '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/>'],
   ["discord", "Discord", '<path d="M19.6 5.3A16.5 16.5 0 0 0 15.5 4l-.5 1a15.3 15.3 0 0 0-6 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3A17 17 0 0 0 1.5 17a16.6 16.6 0 0 0 5 2.5l1.1-1.7a10.7 10.7 0 0 1-1.7-.8l.4-.3a11.8 11.8 0 0 0 11.4 0l.4.3-1.7.8 1.1 1.7a16.6 16.6 0 0 0 5-2.5 17 17 0 0 0-2.9-11.7zM8.7 14.7a1.9 1.9 0 0 1-1.8-2 1.9 1.9 0 0 1 1.8-2 1.9 1.9 0 0 1 1.8 2 1.9 1.9 0 0 1-1.8 2zm6.6 0a1.9 1.9 0 0 1-1.8-2 1.9 1.9 0 0 1 1.8-2 1.9 1.9 0 0 1 1.8 2 1.9 1.9 0 0 1-1.8 2z"/>'],
   ["youtube", "YouTube", '<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8A26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/>'],
 ];
-const PH = { instagram: "@seuperfil", tiktok: "@seuperfil", whatsapp: "+55 11 90000-0000", discord: "link do convite", youtube: "link do canal" };
+const PH = { instagram: "@seuperfil", tiktok: "@seuperfil", steam: "link do perfil ou ID", whatsapp: "+55 11 90000-0000", discord: "link do convite", youtube: "link do canal" };
 
 /* ---------- player ---------- */
-let current = [], yt = null, ytReady = null;
-// Carrega a API do player do YouTube uma vez só
+const pool = new Map(); // id -> vídeo (para os botões de play)
+let yt = null, ytReady = null, now = null;
+const liked = new Set(store("vaka-curtidas"));
+const seen = new Set(); // visualização conta 1x por vídeo enquanto a página está aberta
+
 function loadYT() {
   if (!ytReady) ytReady = new Promise(res => {
     window.onYouTubeIframeAPIReady = res;
@@ -286,13 +408,26 @@ function loadYT() {
   });
   return ytReady;
 }
+function paintLike() {
+  const on = liked.has(now.id);
+  $("like").classList.toggle("on", on);
+  $("like").setAttribute("aria-pressed", on);
+  $("likes").textContent = fmt(now.likes || 0);
+}
 async function play(v) {
-  $("dtitle").textContent = v.title;
+  if (!v) return;
+  now = v;
+  $("dtitle").textContent = v.title || "";
   $("ended").hidden = true;
+  $("rform").hidden = true;
+  $("dmsg").textContent = "";
+  $("sharet").textContent = "Link";
+  paintLike();
   $("yt").outerHTML = '<div id="yt"></div>';
-  $("dlg").showModal();
+  if (!$("dlg").open) $("dlg").showModal();
+  if (!seen.has(v.id)) { seen.add(v.id); v.views = (v.views || 0) + 1; api.view(v.id).catch(() => {}); }
   await loadYT();
-  if (!$("dlg").open) return;
+  if (!$("dlg").open || now !== v) return;
   yt = new YT.Player("yt", {
     videoId: v.youtube_id,
     host: "https://www.youtube-nocookie.com",
@@ -301,14 +436,21 @@ async function play(v) {
   });
 }
 function stop() {
+  if (now) {
+    document.querySelectorAll(`[data-vv="${now.id}"]`).forEach(e => { e.textContent = fmt(now.views); });
+    document.querySelectorAll(`[data-vl="${now.id}"]`).forEach(e => { e.textContent = fmt(now.likes); });
+  }
   try { yt?.destroy(); } catch {}
   yt = null;
   $("yt").outerHTML = '<div id="yt"></div>';
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  // tira o /id do vídeo do endereço ao fechar
+  const h = location.hash.slice(1);
+  if (h.includes("/")) history.replaceState(null, "", "#" + h.split("/")[0]);
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-play]");
-  if (b) play(current[+b.dataset.play]);
+  if (b) play(pool.get(+b.dataset.play));
 });
 $("close").addEventListener("click", () => $("dlg").close());
 $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
@@ -318,24 +460,70 @@ $("fs").addEventListener("click", () => {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else $("player").requestFullscreen?.().catch(() => {});
 });
+$("like").addEventListener("click", async () => {
+  const v = now, mais = !liked.has(v.id);
+  mais ? liked.add(v.id) : liked.delete(v.id);
+  store("vaka-curtidas", [...liked]);
+  v.likes = Math.max(0, (v.likes || 0) + (mais ? 1 : -1));
+  paintLike();
+  try { const n = await api.like(v.id, mais); if (typeof n === "number") { v.likes = n; if (now === v) paintLike(); } } catch {}
+});
+$("share").addEventListener("click", async () => {
+  const u = now.profiles?.username || now._user;
+  const link = pageUrl(u + "/" + now.id);
+  try { await navigator.clipboard.writeText(link); $("sharet").textContent = "Copiado!"; }
+  catch { $("dmsg").textContent = link; }
+});
+$("report").addEventListener("click", () => { $("rform").hidden = !$("rform").hidden; $("dmsg").textContent = ""; });
+$("rform").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { await api.report(now.id, $("rwhy").value); $("rform").hidden = true; $("dmsg").textContent = "Denúncia enviada. Obrigado!"; }
+  catch (err) { $("dmsg").textContent = ptError(err); }
+});
 
-const card = (v, i, who) => `<button class="card" data-play="${i}" aria-label="Assistir: ${esc(v.title)}">
-  <div class="th"><img src="${thumb(esc(v.youtube_id))}" alt="" loading="lazy"><span class="play"></span></div>
-  <p>${esc(v.title || "Sem título")}</p>${who ? `<small>@${esc(who)}</small>` : "<small></small>"}</button>`;
+/* ---------- pedaços de tela ---------- */
+const card = (v, opts = {}) => {
+  pool.set(v.id, v);
+  const who = opts.who ? v.profiles?.username : "";
+  return `<button class="card" data-play="${v.id}" aria-label="Assistir: ${esc(v.title)}">
+    <div class="th"><img src="${thumb(v.youtube_id)}" alt="" loading="lazy"><span class="play"></span>
+      ${v.game ? `<span class="g">${esc(v.game)}</span>` : ""}${opts.rank ? `<span class="rank">#${opts.rank}</span>` : ""}</div>
+    <p>${esc(v.title || "Sem título")}</p>
+    <div class="stats">${who ? `<span>@${esc(who)}</span>` : ""}<span>${EYE}<i data-vv="${v.id}">${fmt(v.views)}</i></span><span>${HEART}<i data-vl="${v.id}">${fmt(v.likes)}</i></span></div>
+  </button>`;
+};
+// grade com filtro por jogo
+function gridWithChips(el, list, opts = {}) {
+  const games = [...new Set(list.map(v => v.game).filter(Boolean))];
+  let pick = "";
+  const draw = () => {
+    const shown = pick ? list.filter(v => v.game === pick) : list;
+    el.innerHTML = (games.length > 1 || (games.length === 1 && list.some(v => !v.game))
+      ? `<div class="chips">${["", ...games].map(g => `<button class="chip" data-g="${esc(g)}" aria-pressed="${g === pick}">${g ? esc(g) : "Todos"}</button>`).join("")}</div>` : "")
+      + `<div class="grid">${shown.map(v => card(v, opts)).join("")}</div>`;
+    el.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { pick = b.dataset.g; draw(); }));
+  };
+  draw();
+}
+const linkBtns = p => LINK_TYPES.map(([k, nome, icon]) => {
+  const u = safeUrl(p.links?.[k]);
+  return u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${nome}</a>` : "";
+}).join("");
 
 /* ---------- telas ---------- */
-let me = null; // { userId }
+let me = null, myProf = null;
 const app = $("app");
+let flash = ""; // mensagem para a próxima tela
 
-async function nav() {
+function nav() {
   $("nav").innerHTML = me
-    ? `<a class="btn sm hot" href="#painel">Meu painel</a>`
+    ? `${myProf?.is_admin ? `<a class="btn sm" href="#admin">Admin</a>` : ""}<a class="btn sm hot" href="#painel">Meu painel</a>`
     : `<a class="btn sm" href="#entrar">Entrar</a><a class="btn sm hot" href="#criar">Criar conta</a>`;
 }
 
 async function viewHome() {
-  const [people, latest] = await Promise.all([api.profiles(), api.latest()]);
-  current = latest;
+  const [people, latest, top] = await Promise.all([api.profiles(), api.latest(), api.top()]);
+  const hot = top.filter(v => v.likes > 0 || v.views > 0);
   app.innerHTML = `
   <div class="hero"><div class="wrap">
     <h1>VAKA HIGHLIGHTS</h1>
@@ -344,64 +532,62 @@ async function viewHome() {
       : `<a class="btn hot" href="#criar">Criar minha página</a><a class="btn" href="#entrar">Já tenho conta</a>`}</div>
   </div></div>
   <div class="wrap">
-    <section><h2>Últimos highlights</h2>
-      ${latest.length ? `<div class="grid">${latest.map((v, i) => card(v, i, v.profiles?.username)).join("")}</div>`
-        : `<div class="empty">Ainda não tem vídeos. Crie sua conta e poste o primeiro.</div>`}
-    </section>
+    ${hot.length ? `<section><h2>Top da semana</h2><div class="grid">${hot.map((v, i) => card(v, { who: 1, rank: i + 1 })).join("")}</div></section>` : ""}
+    <section><h2>Últimos highlights</h2><div id="latest"></div></section>
     <section><h2>Páginas</h2>
       ${people.length ? `<div class="people">${people.map(p => `<a class="person" href="#${esc(p.username)}">
-        <span class="avatar sm">${esc((p.display_name || p.username)[0])}</span>
-        <span><b>${esc(p.display_name || p.username)}</b><span>@${esc(p.username)}</span></span></a>`).join("")}</div>`
+        ${av(p, "sm")}<span><b>${esc(p.display_name || p.username)}</b><span>@${esc(p.username)}</span></span></a>`).join("")}</div>`
         : `<div class="empty">Nenhuma página ainda.</div>`}
     </section>
   </div>`;
+  if (latest.length) gridWithChips($("latest"), latest, { who: 1 });
+  else $("latest").innerHTML = `<div class="empty">Ainda não tem vídeos. Crie sua conta e poste o primeiro.</div>`;
 }
 
-async function viewProfile(username) {
+async function viewProfile(username, vid) {
   const p = await api.profileByName(username);
   if (!p) {
     app.innerHTML = `<div class="wrap"><section><div class="empty">Não achamos a página <b>@${esc(username)}</b>.<br><br><a class="btn" href="#">Voltar ao início</a></div></section></div>`;
     return;
   }
-  const vids = await api.videos(p.id);
-  current = vids;
-  const links = LINK_TYPES.map(([k, nome, icon]) => {
-    const u = safeUrl(p.links?.[k]);
-    return u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${nome}</a>` : "";
-  }).join("");
+  setColor(p.color);
+  const vids = (await api.videos(p.id)).map(v => ({ ...v, profiles: p }));
   const f = vids[0];
+  if (f) pool.set(f.id, f);
+  const total = vids.reduce((s, v) => s + (v.views || 0), 0);
   app.innerHTML = `
   <div class="hero"><div class="wrap">
-    <div class="avatar">${esc((p.display_name || p.username)[0])}</div>
+    ${av(p)}
     <h1>${esc(p.display_name || p.username)}</h1>
-    <p class="handle">@${esc(p.username)}</p>
-    ${p.bio ? `<p class="lead">${esc(p.bio)}</p>` : `<p class="lead"></p>`}
-    <div class="links">${links}</div>
+    <p class="handle">@${esc(p.username)} · ${vids.length} ${vids.length === 1 ? "vídeo" : "vídeos"} · ${fmt(total)} visualizações</p>
+    <p class="lead">${esc(p.bio)}</p>
+    <div class="links">${linkBtns(p)}</div>
   </div></div>
   <div class="wrap">
     ${f ? `<section><h2>Destaque</h2>
-      <button class="feat" data-play="0" aria-label="Assistir: ${esc(f.title)}">
-        <img src="https://i.ytimg.com/vi/${esc(f.youtube_id)}/maxresdefault.jpg" onload="if(this.naturalWidth<=120)this.src='${thumb(esc(f.youtube_id))}'" onerror="this.onerror=null;this.src='${thumb(esc(f.youtube_id))}'" alt="">
+      <button class="feat" data-play="${f.id}" aria-label="Assistir: ${esc(f.title)}">
+        <img src="https://i.ytimg.com/vi/${encodeURIComponent(f.youtube_id)}/maxresdefault.jpg" onload="if(this.naturalWidth<=120)this.src='${thumb(f.youtube_id)}'" onerror="this.onerror=null;this.src='${thumb(f.youtube_id)}'" alt="">
         <span class="shade"><span class="t">${esc(f.title || "")}</span></span><span class="play"></span>
       </button></section>` : ""}
-    <section><h2>Vídeos</h2>
-      ${vids.length ? `<div class="grid">${vids.map((v, i) => card(v, i)).join("")}</div>`
-        : `<div class="empty">Ainda não tem vídeos aqui.</div>`}
-    </section>
+    <section><h2>Vídeos</h2><div id="pv"></div></section>
   </div>`;
+  if (vids.length) gridWithChips($("pv"), vids);
+  else $("pv").innerHTML = `<div class="empty">Ainda não tem vídeos aqui.</div>`;
+  if (vid) play(vids.find(v => v.id === +vid));
+}
+
+function authBox(title, inner, alt) {
+  app.innerHTML = `<div class="wrap"><div class="box auth"><h2>${title}</h2>${inner}${alt ? `<p class="alt">${alt}</p>` : ""}</div></div>`;
 }
 
 function viewLogin() {
-  app.innerHTML = `<div class="wrap"><div class="box auth">
-    <h2>Entrar</h2>
-    <form id="f">
+  authBox("Entrar", `<form id="f">
       <label>E-mail<input id="email" type="email" autocomplete="email" required></label>
       <label>Senha<input id="pass" type="password" autocomplete="current-password" required></label>
-      <p class="msg err" id="msg" role="alert"></p>
+      <p class="msg err" id="msg" role="alert">${esc(flash)}</p>
       <button class="btn hot" id="go">Entrar</button>
-    </form>
-    <p class="alt">Não tem conta? <a href="#criar">Criar agora</a></p>
-  </div></div>`;
+    </form>`, `<a href="#recuperar">Esqueci minha senha</a><br>Não tem conta? <a href="#criar">Criar agora</a>`);
+  flash = "";
   $("f").addEventListener("submit", async e => {
     e.preventDefault();
     $("go").disabled = true; $("msg").textContent = "";
@@ -412,9 +598,7 @@ function viewLogin() {
 }
 
 function viewSignup() {
-  app.innerHTML = `<div class="wrap"><div class="box auth">
-    <h2>Criar minha página</h2>
-    <form id="f">
+  authBox("Criar minha página", `<form id="f">
       <label>Seu nome<input id="name" maxlength="40" required placeholder="Ex.: Vaka"></label>
       <label>Nome de usuário <small>só letras minúsculas, números e _ (3 a 20)</small>
         <input id="user" maxlength="20" required pattern="[a-z0-9_]{3,20}" autocapitalize="off" placeholder="vaka"></label>
@@ -423,14 +607,9 @@ function viewSignup() {
       <label>Senha <small>pelo menos 6 caracteres</small><input id="pass" type="password" minlength="6" autocomplete="new-password" required></label>
       <p class="msg" id="msg" role="alert"></p>
       <button class="btn hot" id="go">Criar conta</button>
-    </form>
-    <p class="alt">Já tem conta? <a href="#entrar">Entrar</a></p>
-  </div></div>`;
+    </form>`, `Já tem conta? <a href="#entrar">Entrar</a>`);
   const prev = () => { $("prev").textContent = "Sua página: " + pageUrl($("user").value || "usuario"); };
-  $("user").addEventListener("input", () => {
-    $("user").value = $("user").value.toLowerCase().replace(/[^a-z0-9_]/g, "");
-    prev();
-  });
+  $("user").addEventListener("input", () => { $("user").value = $("user").value.toLowerCase().replace(/[^a-z0-9_]/g, ""); prev(); });
   prev();
   $("f").addEventListener("submit", async e => {
     e.preventDefault();
@@ -441,25 +620,62 @@ function viewSignup() {
     try {
       if (await api.usernameTaken(u)) throw new Error("profiles_username");
       const r = await api.signUp($("email").value.trim(), $("pass").value, u, $("name").value.trim());
-      if (r.needsConfirm) {
-        msg.className = "msg ok";
-        msg.textContent = "Conta criada! Enviamos um link para o seu e-mail. Clique nele para ativar e depois entre.";
-      } else location.hash = "painel";
+      if (r.needsConfirm) { msg.className = "msg ok"; msg.textContent = "Conta criada! Enviamos um link para o seu e-mail. Clique nele para ativar (veja também o spam)."; }
+      else location.hash = "painel";
     } catch (err) { msg.textContent = ptError(err); }
     $("go").disabled = false;
   });
 }
 
+function viewRecover() {
+  authBox("Esqueci minha senha", `<form id="f">
+      <p class="handle" style="margin:0">Digite o e-mail da sua conta. Vamos mandar um link para você criar uma senha nova.</p>
+      <label>E-mail<input id="email" type="email" autocomplete="email" required></label>
+      <p class="msg" id="msg" role="alert"></p>
+      <button class="btn hot" id="go">Enviar link</button>
+    </form>`, `<a href="#entrar">Voltar para entrar</a>`);
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("msg"); msg.className = "msg err"; msg.textContent = "";
+    $("go").disabled = true;
+    try {
+      await api.resetPassword($("email").value.trim());
+      msg.className = "msg ok";
+      msg.textContent = "Pronto! Se esse e-mail tiver conta, o link chega em alguns minutos. Veja também a caixa de spam.";
+    } catch (err) { msg.textContent = ptError(err); $("go").disabled = false; }
+  });
+}
+
+function viewNewPass() {
+  if (!me) { flash = "Esse link de senha expirou ou já foi usado. Peça outro em \"Esqueci minha senha\"."; location.hash = "entrar"; return; }
+  authBox("Criar senha nova", `<form id="f">
+      <label>Senha nova <small>pelo menos 6 caracteres</small><input id="p1" type="password" minlength="6" autocomplete="new-password" required></label>
+      <label>Repita a senha<input id="p2" type="password" minlength="6" autocomplete="new-password" required></label>
+      <p class="msg" id="msg" role="alert"></p>
+      <button class="btn hot" id="go">Salvar senha</button>
+    </form>`);
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("msg"); msg.className = "msg err"; msg.textContent = "";
+    if ($("p1").value !== $("p2").value) { msg.textContent = "As duas senhas não são iguais."; return; }
+    $("go").disabled = true;
+    try { await api.updatePassword($("p1").value); flash = ""; location.hash = "painel"; }
+    catch (err) { msg.textContent = ptError(err); $("go").disabled = false; }
+  });
+}
+
 async function viewPanel() {
   if (!me) { location.hash = "entrar"; return; }
-  const p = await api.profileById(me.userId);
+  const p = myProf;
   if (!p) { app.innerHTML = `<div class="wrap"><section><div class="empty">Seu perfil ainda não foi criado. Saia e entre de novo.</div></section></div>`; return; }
-  const vids = await api.videos(p.id);
-  current = vids;
+  setColor(p.color);
+  const vids = (await api.videos(p.id)).map(v => ({ ...v, profiles: p }));
+  vids.forEach(v => pool.set(v.id, v));
+  const gameOpts = sel => `<option value="">Sem jogo</option>` + GAMES.map(g => `<option ${g === sel ? "selected" : ""}>${esc(g)}</option>`).join("");
   app.innerHTML = `<div class="wrap">
   <div class="dash">
     <div>
-      <div class="mine"><span class="avatar sm">${esc((p.display_name || p.username)[0])}</span><h1>Olá, ${esc(p.display_name || p.username)}</h1></div>
+      <div class="mine">${av(p, "sm")}<h1>Olá, ${esc(p.display_name || p.username)}</h1></div>
       <p class="share">Sua página: <code>${esc(pageUrl(p.username))}</code>
         <button class="btn sm" id="copy">Copiar link</button><a class="btn sm" href="#${esc(p.username)}">Ver página</a></p>
 
@@ -468,15 +684,18 @@ async function viewPanel() {
         <form id="fv">
           <label>Link do YouTube<input id="vlink" required placeholder="https://youtu.be/..." inputmode="url"></label>
           <label>Título <small>opcional, se deixar vazio usamos o título do YouTube</small><input id="vtitle" maxlength="120"></label>
-          <p class="msg" id="vmsg" role="alert"></p>
+          <label>Jogo<select id="vgame">${gameOpts("")}</select></label>
+          <p class="msg" id="vmsg" role="alert">${esc(flash)}</p>
           <button class="btn hot" id="vgo">Adicionar</button>
         </form>
         <h2 style="margin-top:28px">Meus vídeos (${vids.length})</h2>
         ${vids.length ? `<ul class="vlist">${vids.map((v, i) => `<li>
-          <img src="${thumb(esc(v.youtube_id))}" alt="">
-          <div>${i === 0 ? `<span class="tag">Destaque</span><br>` : ""}<span class="tt">${esc(v.title || "Sem título")}</span></div>
+          <img src="${thumb(v.youtube_id)}" alt="">
+          <div>${i === 0 ? `<span class="tag">Destaque</span><br>` : ""}<span class="tt">${esc(v.title || "Sem título")}</span>
+            <div class="sub"><span>${EYE} ${fmt(v.views)}</span><span>${HEART} ${fmt(v.likes)}</span>
+              <select class="sm" data-game="${i}" aria-label="Jogo do vídeo">${gameOpts(v.game)}</select></div></div>
           <div class="acts">
-            <button class="btn sm" data-watch="${i}" aria-label="Assistir">▶</button>
+            <button class="btn sm" data-play="${v.id}" aria-label="Assistir">▶</button>
             <button class="btn sm" data-up="${i}" ${i ? "" : "disabled"} aria-label="Subir">↑</button>
             <button class="btn sm" data-down="${i}" ${i < vids.length - 1 ? "" : "disabled"} aria-label="Descer">↓</button>
             <button class="btn sm" data-del="${i}">Apagar</button>
@@ -488,8 +707,14 @@ async function viewPanel() {
     <div class="box">
       <h2>Meu perfil</h2>
       <form id="fp">
+        <div class="avrow">${av(p, "sm")}
+          <span class="btn sm filebtn">Trocar foto<input id="pic" type="file" accept="image/*" aria-label="Escolher foto de perfil"></span>
+          ${p.avatar_url ? `<button type="button" class="btn sm" id="nopic">Tirar foto</button>` : ""}</div>
+        <p class="msg" id="picmsg" role="status"></p>
         <label>Nome<input id="pname" maxlength="40" value="${esc(p.display_name)}"></label>
         <label>Frase <small>aparece embaixo do nome</small><textarea id="pbio" maxlength="200">${esc(p.bio)}</textarea></label>
+        <div><b style="font-size:15px">Cor da sua página</b>
+          <div class="swatches" style="margin-top:8px">${COLORS.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${c === safeColor(p.color)}"></button>`).join("")}</div></div>
         ${LINK_TYPES.map(([k, nome]) => `<label>${nome}<input id="l-${k}" value="${esc(p.links?.[k] || "")}" placeholder="${PH[k]}"></label>`).join("")}
         <p class="msg" id="pmsg" role="alert"></p>
         <button class="btn hot" id="pgo">Salvar perfil</button>
@@ -497,6 +722,7 @@ async function viewPanel() {
       <p class="alt"><button class="btn sm" id="out">Sair da conta</button></p>
     </div>
   </div></div>`;
+  flash = "";
 
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(pageUrl(p.username)); $("copy").textContent = "Copiado!"; }
@@ -513,18 +739,20 @@ async function viewPanel() {
     try {
       const title = $("vtitle").value.trim() || await ytTitle(id) || "Sem título";
       const pos = vids.length ? Math.max(...vids.map(v => v.position)) + 1 : 0;
-      await api.addVideo(p.id, id, title.slice(0, 120), pos);
+      await api.addVideo(p.id, id, title.slice(0, 120), pos, $("vgame").value);
+      flash = "Vídeo adicionado!";
       await viewPanel();
-      $("vmsg").className = "msg ok"; $("vmsg").textContent = "Vídeo adicionado!";
+      $("vmsg").className = "msg ok";
     } catch (err) { m.textContent = ptError(err); $("vgo").disabled = false; $("vgo").textContent = "Adicionar"; }
   });
 
-  app.querySelectorAll("[data-watch]").forEach(b => b.addEventListener("click", () => play(vids[+b.dataset.watch])));
+  app.querySelectorAll("[data-game]").forEach(s => s.addEventListener("change", async () => {
+    try { await api.updateVideo(vids[+s.dataset.game].id, { game: s.value }); } catch (err) { alertBox(ptError(err)); }
+  }));
   const swap = async (a, b) => {
     const va = vids[a], vb = vids[b];
-    // posições distintas mesmo se estavam iguais
-    const pa = vb.position === va.position ? b : vb.position, pb = vb.position === va.position ? a : va.position;
-    await api.setPos(va.id, pa); await api.setPos(vb.id, pb);
+    const same = va.position === vb.position;
+    await api.setPos(va.id, same ? b : vb.position); await api.setPos(vb.id, same ? a : va.position);
     viewPanel();
   };
   app.querySelectorAll("[data-up]").forEach(b => b.addEventListener("click", () => swap(+b.dataset.up, +b.dataset.up - 1)));
@@ -534,6 +762,28 @@ async function viewPanel() {
     else { b.dataset.sure = 1; b.textContent = "Confirmar?"; b.classList.add("hot"); }
   }));
 
+  // foto
+  $("pic").addEventListener("change", async () => {
+    const f = $("pic").files[0], m = $("picmsg");
+    if (!f) return;
+    m.className = "msg"; m.textContent = "Enviando foto…";
+    try {
+      const url = await api.uploadAvatar(p.id, await shrink(f));
+      await api.saveProfile(p.id, { avatar_url: url });
+      myProf = await api.profileById(p.id);
+      await viewPanel();
+      $("picmsg").className = "msg ok"; $("picmsg").textContent = "Foto atualizada!";
+    } catch (err) { m.className = "msg err"; m.textContent = /decode|source image|bitmap/i.test(String(err)) ? "Não consegui abrir essa imagem. Tente uma foto JPG ou PNG." : ptError(err); }
+  });
+  $("nopic")?.addEventListener("click", async () => { await api.saveProfile(p.id, { avatar_url: "" }); myProf = await api.profileById(p.id); viewPanel(); });
+
+  // cor
+  let color = safeColor(p.color);
+  app.querySelectorAll(".sw").forEach(b => b.addEventListener("click", () => {
+    color = b.dataset.c; setColor(color);
+    app.querySelectorAll(".sw").forEach(x => x.setAttribute("aria-pressed", x === b));
+  }));
+
   $("fp").addEventListener("submit", async e => {
     e.preventDefault();
     const m = $("pmsg"); m.className = "msg err"; m.textContent = "";
@@ -541,37 +791,89 @@ async function viewPanel() {
     LINK_TYPES.forEach(([k]) => { const u = normLink(k, $("l-" + k).value); if (u) links[k] = u; });
     $("pgo").disabled = true;
     try {
-      await api.saveProfile(p.id, { display_name: $("pname").value.trim() || p.username, bio: $("pbio").value.trim(), links });
+      await api.saveProfile(p.id, { display_name: $("pname").value.trim() || p.username, bio: $("pbio").value.trim(), links, color });
+      Object.assign(p, { display_name: $("pname").value.trim() || p.username, bio: $("pbio").value.trim(), links, color });
       LINK_TYPES.forEach(([k]) => { $("l-" + k).value = links[k] || ""; });
       m.className = "msg ok"; m.textContent = "Perfil salvo!";
     } catch (err) { m.textContent = ptError(err); }
     $("pgo").disabled = false;
   });
 }
+function alertBox(t) { const m = $("vmsg"); if (m) { m.className = "msg err"; m.textContent = t; } }
 
-/* ---------- rotas: #  #entrar  #criar  #painel  #usuario ---------- */
+async function viewAdmin() {
+  if (!me || !myProf?.is_admin) { location.hash = me ? "painel" : "entrar"; return; }
+  const [reps, latest, people] = await Promise.all([api.reports(), api.latest(40), api.profiles()]);
+  latest.forEach(v => pool.set(v.id, v));
+  reps.forEach(r => r.videos && pool.set(r.videos.id, r.videos));
+  app.innerHTML = `<div class="wrap">
+    <section><h2>Denúncias (${reps.length})</h2>
+      ${reps.length ? `<ul class="vlist">${reps.map(r => `<li>
+        ${r.videos ? `<img src="${thumb(r.videos.youtube_id)}" alt="">` : "<span></span>"}
+        <div><span class="tt">${esc(r.reason)}</span>
+          <div class="sub">${r.videos ? `<span>${esc(r.videos.title)}</span><span>@${esc(r.videos.profiles?.username || "")}</span>` : "<span>vídeo já apagado</span>"}</div></div>
+        <div class="acts">
+          ${r.videos ? `<button class="btn sm" data-play="${r.videos.id}">▶ Ver</button><button class="btn sm bad" data-kill="${r.videos.id}">Apagar vídeo</button>` : ""}
+          <button class="btn sm" data-ok="${r.id}">Ignorar</button>
+        </div></li>`).join("")}</ul>` : `<div class="empty">Nenhuma denúncia. Tudo certo!</div>`}
+    </section>
+    <section><h2>Últimos vídeos</h2>
+      <ul class="vlist">${latest.map(v => `<li><img src="${thumb(v.youtube_id)}" alt="">
+        <div><span class="tt">${esc(v.title)}</span><div class="sub"><span>@${esc(v.profiles?.username || "")}</span><span>${EYE} ${fmt(v.views)}</span><span>${HEART} ${fmt(v.likes)}</span></div></div>
+        <div class="acts"><button class="btn sm" data-play="${v.id}">▶</button><button class="btn sm bad" data-kill="${v.id}">Apagar</button></div></li>`).join("")}</ul>
+    </section>
+    <section><h2>Páginas (${people.length})</h2>
+      <ul class="vlist">${people.map(u => `<li>${av(u, "sm")}
+        <div><span class="tt">${esc(u.display_name || u.username)}</span><div class="sub"><a href="#${esc(u.username)}">@${esc(u.username)}</a></div></div>
+        <div class="acts">${u.id === me.userId ? "<span class='handle'>você</span>" : `<button class="btn sm bad" data-delp="${esc(u.id)}">Apagar página</button>`}</div></li>`).join("")}</ul>
+    </section>
+  </div>`;
+  const confirmBtn = (b, label, fn) => b.addEventListener("click", async () => {
+    if (b.dataset.sure) { b.disabled = true; try { await fn(); } catch (err) { b.textContent = ptError(err); return; } viewAdmin(); }
+    else { b.dataset.sure = 1; b.textContent = label; b.classList.add("hot"); }
+  });
+  app.querySelectorAll("[data-kill]").forEach(b => confirmBtn(b, "Confirmar?", () => api.delVideo(+b.dataset.kill)));
+  app.querySelectorAll("[data-delp]").forEach(b => confirmBtn(b, "Apagar tudo dele?", () => api.delProfile(b.dataset.delp)));
+  app.querySelectorAll("[data-ok]").forEach(b => b.addEventListener("click", async () => { await api.delReport(+b.dataset.ok); viewAdmin(); }));
+}
+
+/* ---------- rotas: #  #entrar  #criar  #recuperar  #nova-senha  #painel  #admin  #usuario  #usuario/idDoVideo ---------- */
 let busy = 0;
 async function route() {
   const token = ++busy;
   let h = location.hash.slice(1);
   try { h = decodeURIComponent(h); } catch {}
+  // volta de link de e-mail (confirmar conta / trocar senha)
+  if (/access_token=|error_description=|type=recovery/.test(h)) {
+    me = await api.session();
+    if (/error_description=/.test(h)) { flash = "Esse link expirou ou já foi usado. Peça outro."; location.replace("#entrar"); }
+    else if (/type=recovery/.test(h)) location.replace(me ? "#nova-senha" : "#entrar");
+    else location.replace(me ? "#painel" : "#entrar");
+    return;
+  }
   h = h.toLowerCase();
   me = await api.session();
+  myProf = me ? await api.profileById(me.userId).catch(() => null) : null;
   if (token !== busy) return;
   nav();
+  setColor();
+  if ($("dlg").open) $("dlg").close();
   window.scrollTo(0, 0);
   try {
     if (!h) await viewHome();
     else if (h === "entrar") me ? (location.hash = "painel") : viewLogin();
     else if (h === "criar") me ? (location.hash = "painel") : viewSignup();
+    else if (h === "recuperar") viewRecover();
+    else if (h === "nova-senha") viewNewPass();
     else if (h === "painel") await viewPanel();
-    else await viewProfile(h);
+    else if (h === "admin") await viewAdmin();
+    else { const [u, vid] = h.split("/"); await viewProfile(u, vid); }
   } catch (err) {
     app.innerHTML = `<div class="wrap"><section><div class="empty">${esc(ptError(err))}</div></section></div>`;
   }
 }
 addEventListener("hashchange", route);
-api.onAuth(() => { if (location.hash !== "#painel") nav(); });
+api.onAuth(ev => { if (ev === "PASSWORD_RECOVERY") location.hash = "nova-senha"; });
 route();
 }
 </script>
