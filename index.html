@@ -157,7 +157,7 @@ dialog::backdrop{background:#000d}
 .tabs{display:none}
 @media(max-width:700px){
   .dk{display:none!important}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;bottom:0;z-index:5;background:var(--deep);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:sticky;bottom:0;z-index:5;background:var(--deep);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
   .tabs a{display:grid;justify-items:center;gap:3px;padding:8px 4px;font-size:12px;font-weight:600;text-decoration:none;color:var(--muted)}
   .tabs a[aria-current]{color:var(--hot)}
   .tabs svg{width:24px;height:24px;fill:currentColor}
@@ -167,7 +167,19 @@ dialog::backdrop{background:#000d}
 body.feeding{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 body.feeding footer{display:none}
 body.feeding main{position:relative;min-height:0}
-.feed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:#000;outline:0}
+.ftabs{position:absolute;inset:0 0 auto;height:46px;background:#000;display:flex;justify-content:center;gap:28px;z-index:4}
+.ftabs a{display:flex;align-items:center;font-weight:700;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent;padding-top:3px}
+.ftabs a[aria-current]{color:var(--ink);border-color:var(--hot)}
+.bell{position:relative;display:inline-grid}
+.bell svg{width:20px;height:20px;fill:currentColor}
+.bell i{position:absolute;top:-7px;left:55%;background:#e0123c;color:#fff;font:700 11px/1 Inter,sans-serif;padding:3px 5px;border-radius:99px;min-width:17px;text-align:center}
+.bell i:empty{display:none}
+.nlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nlist a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;text-decoration:none}
+.nlist li.new a{box-shadow:inset 4px 0 0 var(--hot)}
+.nlist p{margin:0;line-height:1.35;overflow-wrap:anywhere}.nlist small{color:var(--muted)}
+.nlist img.v{width:80px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.feed{position:absolute;inset:46px 0 0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:#000;outline:0}
 .feed::-webkit-scrollbar{display:none}
 .slide{height:100%;position:relative;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;container-type:size}
 .slide .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.35);scale:1.2}
@@ -383,7 +395,7 @@ function supaApi() {
     async saveProfile(uid, p) { ok(await sb.from("profiles").update(p).eq("id", uid)); },
     async delProfile(id) { ok(await sb.from("profiles").delete().eq("id", id)); },
     async view(id) { await sb.rpc("ver_video", { vid: id }); },
-    async like(id, mais) { return ok(await sb.rpc("curtir_video", { vid: id, mais })); },
+    async like(id, mais) { return ok(await sb.rpc("curtir", { vid: id, mais })); },
     async report(video_id, reason) { ok(await sb.from("reports").insert({ video_id, reason })); },
     async reports() { return ok(await sb.from("reports").select("id,reason,created_at,video_id,videos(id,youtube_id,title,user_id,profiles(username))").order("created_at", { ascending: false })); },
     async delReport(id) { ok(await sb.from("reports").delete().eq("id", id)); },
@@ -393,13 +405,25 @@ function supaApi() {
     },
     async followers(id) { return ok(await sb.rpc("seguidores", { uid: id })); },
     // vídeos do mais novo para o mais antigo, em partes
-    async feed(before, n = 8) {
+    async feed(before, ids, n = 8) {
       let q = sb.from("videos").select("*," + P + ",comments(count)").order("id", { ascending: false }).limit(n);
       if (before) q = q.lt("id", before);
+      if (ids) q = q.in("user_id", ids);
       return ok(await q).map(v => ({ ...v, nc: v.comments?.[0]?.count || 0 }));
     },
     async comments(vid) { return ok(await sb.from("comments").select("id,body,created_at,user_id," + P).eq("video_id", vid).order("id", { ascending: false }).limit(200)); },
     async addComment(uid, video_id, body) { ok(await sb.from("comments").insert({ user_id: uid, video_id, body })); },
+    async myLikes(uid) { return ok(await sb.from("likes").select("video_id").eq("user_id", uid).order("id", { ascending: false }).limit(1000)).map(r => r.video_id); },
+    async unread(uid) {
+      const { count, error } = await sb.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("lida", false);
+      if (error) throw error;
+      return count || 0;
+    },
+    async notices(uid) {
+      return ok(await sb.from("notifications").select("id,kind,lida,created_at,video_id,actor:profiles!notifications_actor_id_fkey(username,display_name,avatar_url),videos(title,youtube_id),comments(body)")
+        .eq("user_id", uid).order("id", { ascending: false }).limit(60));
+    },
+    async readNotices(uid, upTo) { ok(await sb.from("notifications").update({ lida: true }).eq("user_id", uid).eq("lida", false).lte("id", upTo)); },
     async delComment(id) { ok(await sb.from("comments").delete().eq("id", id)); },
     async follow(uid, id, on) {
       ok(on ? await sb.from("follows").insert({ follower_id: uid, followed_id: id })
@@ -423,6 +447,13 @@ function demoApi() {
   db.reports = db.reports || [];
   db.follows = db.follows || [];
   db.comments = db.comments || [];
+  db.mylikes = db.mylikes || [];
+  db.notes = db.notes || [];
+  const note = (user_id, kind, video_id, body) => {
+    const actor_id = db.session;
+    if (user_id === actor_id || (kind !== "comment" && db.notes.some(n => n.user_id === user_id && n.actor_id === actor_id && n.kind === kind && n.video_id === video_id))) return;
+    db.notes.push({ id: db.seq++, user_id, actor_id, kind, video_id, body, lida: false, created_at: Date.now() });
+  };
   const save = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch {} };
   const fns = [], fire = ev => fns.forEach(f => f(ev));
   const fail = m => { throw new Error(m); };
@@ -464,17 +495,21 @@ function demoApi() {
     async saveProfile(uid, p) { Object.assign(prof(uid), p); save(); },
     async delProfile(id) { db.profiles = db.profiles.filter(p => p.id !== id); db.videos = db.videos.filter(v => v.user_id !== id); save(); },
     async view(id) { const v = db.videos.find(v => v.id === id); if (v) { v.views = (v.views || 0) + 1; save(); } },
-    async like(id, mais) { const v = db.videos.find(v => v.id === id); v.likes = Math.max(0, (v.likes || 0) + (mais ? 1 : -1)); save(); return v.likes; },
+    async like(id, mais) { const v = db.videos.find(v => v.id === id), eu = db.session; db.mylikes = db.mylikes.filter(l => !(l.u === eu && l.v === id)); if (mais) { db.mylikes.push({ u: eu, v: id }); note(v.user_id, "like", id); } v.likes = Math.max(0, (v.likes || 0) + (mais ? 1 : -1)); save(); return v.likes; },
     async report(video_id, reason) { db.reports.push({ id: db.seq++, video_id, reason, created_at: Date.now() }); save(); },
     async reports() { return db.reports.map(r => { const v = db.videos.find(x => x.id === r.video_id); return { ...r, videos: v ? withP(v) : null }; }).reverse(); },
     async delReport(id) { db.reports = db.reports.filter(r => r.id !== id); save(); },
     async following(uid) { return db.follows.filter(f => f.a === uid).map(f => prof(f.b)).filter(Boolean).reverse(); },
-    async feed(before, n = 8) { return db.videos.map(norm).filter(v => !before || v.id < before).sort((a, b) => b.id - a.id).slice(0, n).map(v => ({ ...withP(v), nc: db.comments.filter(c => c.video_id === v.id).length })); },
+    async myLikes(uid) { return db.mylikes.filter(l => l.u === uid).map(l => l.v); },
+    async unread(uid) { return db.notes.filter(n => n.user_id === uid && !n.lida).length; },
+    async notices(uid) { return db.notes.filter(n => n.user_id === uid).map(n => ({ ...n, actor: prof(n.actor_id), videos: db.videos.find(v => v.id === n.video_id) || null, comments: n.body ? { body: n.body } : null })).reverse(); },
+    async readNotices(uid, upTo) { db.notes.forEach(n => { if (n.user_id === uid && n.id <= upTo) n.lida = true; }); save(); },
+    async feed(before, ids, n = 8) { return db.videos.map(norm).filter(v => (!before || v.id < before) && (!ids || ids.includes(v.user_id))).sort((a, b) => b.id - a.id).slice(0, n).map(v => ({ ...withP(v), nc: db.comments.filter(c => c.video_id === v.id).length })); },
     async comments(vid) { return db.comments.filter(c => c.video_id === vid).map(withP).reverse(); },
-    async addComment(uid, video_id, body) { db.comments.push({ id: db.seq++, user_id: uid, video_id, body, created_at: Date.now() }); save(); },
+    async addComment(uid, video_id, body) { db.comments.push({ id: db.seq++, user_id: uid, video_id, body, created_at: Date.now() }); note(db.videos.find(v => v.id === video_id).user_id, "comment", video_id, body); save(); },
     async delComment(id) { db.comments = db.comments.filter(c => c.id !== id); save(); },
     async followers(id) { return db.follows.filter(f => f.b === id).length; },
-    async follow(uid, id, on) { db.follows = db.follows.filter(f => !(f.a === uid && f.b === id)); if (on) db.follows.push({ a: uid, b: id }); save(); },
+    async follow(uid, id, on) { db.follows = db.follows.filter(f => !(f.a === uid && f.b === id)); if (on) { db.follows.push({ a: uid, b: id }); note(id, "follow"); } save(); },
     async uploadAvatar(uid, blob) { return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); },
   };
 }
@@ -498,7 +533,7 @@ const PH = { instagram: "@seuperfil", tiktok: "@seuperfil", steam: "link do perf
 /* ---------- player ---------- */
 const pool = new Map(); // id -> vídeo (para os botões de play)
 let yt = null, ytReady = null, now = null;
-const liked = new Set(store("vaka-curtidas"));
+let liked = new Set(), likedFor = null; // vídeos que a minha conta curtiu
 const seen = new Set(); // visualização conta 1x por vídeo enquanto a página está aberta
 
 function loadYT() {
@@ -563,12 +598,15 @@ $("fs").addEventListener("click", () => {
   else $("player").requestFullscreen?.().catch(() => {});
 });
 async function toggleLike(v, paint) {
-  const mais = !liked.has(v.id);
-  mais ? liked.add(v.id) : liked.delete(v.id);
-  store("vaka-curtidas", [...liked]);
-  v.likes = Math.max(0, (v.likes || 0) + (mais ? 1 : -1));
-  paint();
-  try { const n = await api.like(v.id, mais); if (typeof n === "number") { v.likes = n; paint(); } } catch {}
+  if (!me) { flash = "Entre na sua conta para curtir vídeos."; location.hash = "entrar"; return; }
+  if (v._busy) return;
+  v._busy = true;
+  const mais = !liked.has(v.id), antes = v.likes || 0;
+  const set = (on, n) => { on ? liked.add(v.id) : liked.delete(v.id); v.likes = n; paint(); };
+  set(mais, Math.max(0, antes + (mais ? 1 : -1)));
+  try { const n = await api.like(v.id, mais); if (typeof n === "number") set(mais, n); }
+  catch { set(!mais, antes); }
+  v._busy = false;
 }
 $("like").addEventListener("click", () => { const v = now; toggleLike(v, () => { if (now === v) paintLike(); }); });
 $("comment").addEventListener("click", () => openComments(now));
@@ -629,14 +667,23 @@ const ICON = {
   home: '<path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/>',
   vid: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm6 4v8l6-4z"/>',
   add: '<path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 4v4H7v2h4v4h2v-4h4v-2h-4V7z"/>',
+  bell: '<path d="M12 2a7 7 0 0 0-7 7v5l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm-3 17a3 3 0 0 0 6 0z"/>',
   user: '<path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.500-4-6-9-6z"/>',
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+let unread = 0;
+const bell = () => `<span class="bell">${svg("bell")}<i data-bell>${unread ? (unread > 99 ? "99+" : unread) : ""}</i></span>`;
+async function refreshBell() {
+  if (me) { const id = me.userId; const n = await api.unread(id).catch(() => 0); if (me?.userId !== id) return; unread = n; } else unread = 0;
+  document.querySelectorAll("[data-bell]").forEach(e => { e.textContent = unread ? (unread > 99 ? "99+" : unread) : ""; });
+}
+setInterval(() => { if (me && !document.hidden) refreshBell(); }, 60000);
+
 function nav(h) {
-  const tabs = [["", "home", "Início"], ["para-voce", "vid", "Vídeos"], [me ? "painel" : "criar", "add", "Postar"], [me ? myProf?.username || "painel" : "entrar", "user", me ? "Perfil" : "Entrar"]];
-  $("tabs").innerHTML = tabs.map(([to, ic, nome]) => `<a href="#${esc(to)}" ${h === to ? 'aria-current="page"' : ""}>${svg(ic)}${nome}</a>`).join("");
+  const tabs = [["", "home", "Início"], ["para-voce", "vid", "Vídeos"], [me ? "painel" : "criar", "add", "Postar"], ...(me ? [["meus-avisos", "bell", "Avisos"]] : []), [me ? myProf?.username || "painel" : "entrar", "user", me ? "Perfil" : "Entrar"]];
+  $("tabs").innerHTML = tabs.map(([to, ic, nome]) => `<a href="#${esc(to)}" ${h === to ? 'aria-current="page"' : ""}>${ic === "bell" ? bell() : svg(ic)}${nome}</a>`).join("");
   $("nav").innerHTML = `<a class="btn sm dk" href="#">Início</a><a class="btn sm dk" href="#para-voce">▶ Vídeos</a>` + (me
-    ? `${myProf?.is_admin ? `<a class="btn sm" href="#admin">Admin</a>` : ""}<a class="btn sm hot" href="#painel">Meu painel</a>`
+    ? `<a class="btn sm dk" href="#meus-avisos" aria-label="Avisos">${bell()}</a>${myProf?.is_admin ? `<a class="btn sm" href="#admin">Admin</a>` : ""}<a class="btn sm hot" href="#painel">Meu painel</a>`
     : `<a class="btn sm" href="#entrar">Entrar</a><a class="btn sm hot" href="#criar">Criar conta</a>`);
 }
 
@@ -723,12 +770,22 @@ const BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2
 const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.400 1.200l-6.700-3.400a3 3 0 0 0 0-1.600l6.700-3.400A3 3 0 1 0 15 7l-6.700 3.400a3 3 0 1 0 0 3.200L15 17a3 3 0 1 0 3-1z"/></svg>';
 const SPK = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/>${on ? '<path d="M14 8a5 5 0 0 1 0 8zM14 4.500v2a6 6 0 0 1 0 11v2a8 8 0 0 0 0-15z"/>' : '<path d="m15 9.400 1.400-1.400 2.100 2.100L20.600 8 22 9.400 19.900 11.500 22 13.600 20.600 15l-2.100-2.100L16.400 15 15 13.600l2.100-2.100z"/>'}</svg>`;
 
-async function viewFeed(token) {
-  const first = await api.feed();
+async function viewFeed(token, seguindo) {
+  const ids = seguindo ? (await myFollowing()).map(p => p.id) : null;
+  const first = ids && !ids.length ? [] : await api.feed(null, ids);
   if (token !== busy) return;
-  if (!first.length) { app.innerHTML = `<div class="wrap"><section><div class="empty">Ainda não tem vídeos. Poste o primeiro!</div></section></div>`; return; }
   document.body.classList.add("feeding");
-  app.innerHTML = `<div class="feed" id="feed" tabindex="0" aria-label="Vídeos"></div>`;
+  leave = () => document.body.classList.remove("feeding");
+  app.innerHTML = `<nav class="ftabs" aria-label="Quais vídeos"><a href="#para-voce" ${seguindo ? "" : 'aria-current="page"'}>Para você</a><a href="#para-voce/seguindo" ${seguindo ? 'aria-current="page"' : ""}>Seguindo</a></nav>
+    <div class="feed" id="feed" tabindex="0" aria-label="Vídeos"></div>`;
+  if (!first.length) {
+    const [txt, to, b] = !seguindo ? ["Ainda não tem vídeos. Poste o primeiro!", me ? "painel" : "criar", "Postar um vídeo"]
+      : !me ? ["Entre na sua conta para ver os vídeos de quem você segue.", "entrar", "Entrar"]
+      : ids.length ? ["Quem você segue ainda não postou vídeos.", "para-voce", "Ver todos os vídeos"]
+      : ["Você ainda não segue ninguém. Abra a página de alguém e toque em + Seguir.", "", "Ver as páginas"];
+    $("feed").innerHTML = `<div class="slide end"><p style="margin:0;max-width:34ch">${txt}</p><a class="btn hot" href="#${to}">${b}</a></div>`;
+    return;
+  }
   const feed = $("feed"), items = [];
   let cur = null, pl = null, more = true, loading = false, gone = false;
 
@@ -765,7 +822,7 @@ async function viewFeed(token) {
     if (loading || !more) return;
     loading = true;
     try {
-      const list = await api.feed(items[items.length - 1]._v.id);
+      const list = await api.feed(items[items.length - 1]._v.id, ids);
       if (gone) return;
       if (list.length) { add(list); paintSound(); } else {
         more = false;
@@ -833,6 +890,20 @@ async function viewFeed(token) {
   leave = () => { gone = true; io.disconnect(); kill(); document.body.classList.remove("feeding"); };
   add(first); paintSound(); activate(items[0]);
   feed.focus({ preventScroll: true });
+}
+
+async function viewNotices() {
+  if (!me) { flash = "Entre na sua conta para ver seus avisos."; location.hash = "entrar"; return; }
+  const list = await api.notices(me.userId);
+  const mine = esc(myProf?.username || "");
+  const line = n => ({ like: "curtiu seu vídeo", comment: "comentou no seu vídeo", follow: "começou a seguir você" })[n.kind] || "";
+  app.innerHTML = `<div class="wrap"><section style="max-width:640px;margin:0 auto"><h2>Avisos</h2>
+    ${list.length ? `<ul class="nlist">${list.map(n => `<li class="${n.lida ? "" : "new"}"><a href="#${n.kind === "follow" ? esc(n.actor?.username) : mine + "/" + n.video_id}">
+      ${av(n.actor, "sm")}<div><p><b>@${esc(n.actor?.username)}</b> ${line(n)}${n.comments ? `: “${esc(n.comments.body)}”` : ""}</p>
+      <small>${n.videos ? esc(n.videos.title) + " · " : ""}${ago(n.created_at)}</small></div>
+      ${n.videos ? `<img class="v" src="${thumb(n.videos.youtube_id)}" alt="">` : "<span></span>"}</a></li>`).join("")}</ul>`
+      : `<div class="empty">Nenhum aviso ainda. Quando alguém curtir, comentar ou seguir você, aparece aqui.</div>`}</section></div>`;
+  if (list.some(n => !n.lida)) { await api.readNotices(me.userId, list[0].id).catch(() => {}); refreshBell(); }
 }
 
 async function viewProfile(username, vid) {
@@ -1170,7 +1241,13 @@ async function route() {
   me = await api.session();
   myProf = me ? await api.profileById(me.userId).catch(() => null) : null;
   if (token !== busy) return;
+  if (likedFor !== (me?.userId || null)) {
+    likedFor = me?.userId || null; unread = 0;
+    liked = new Set(me ? await api.myLikes(me.userId).catch(() => []) : []);
+    if (token !== busy) return;
+  }
   leave?.(); leave = null;
+  refreshBell();
   nav(h.split("/")[0]);
   setColor();
   if ($("cdlg").open) $("cdlg").close();
@@ -1182,7 +1259,8 @@ async function route() {
     else if (h === "criar") me ? (location.hash = "painel") : viewSignup();
     else if (h === "recuperar") viewRecover();
     else if (h === "nova-senha") viewNewPass();
-    else if (h === "para-voce") await viewFeed(token);
+    else if (h === "para-voce" || h === "para-voce/seguindo") await viewFeed(token, h !== "para-voce");
+    else if (h === "meus-avisos") await viewNotices();
     else if (h === "painel") await viewPanel();
     else if (h === "admin") await viewAdmin();
     else { const [u, vid] = h.split("/"); await viewProfile(u, vid); }
