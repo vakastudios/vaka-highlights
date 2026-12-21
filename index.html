@@ -206,7 +206,7 @@ dialog::backdrop{background:#000d}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RESERVED = ["entrar", "criar", "painel", "recuperar", "admin"];
-const GAMES = ["CS2", "Valorant", "Fortnite", "League of Legends", "Free Fire", "Minecraft", "GTA", "Rocket League", "Apex", "Call of Duty", "Outro"];
+const GAMES = ["CS2", "Valorant", "EA FC", "Fortnite", "League of Legends", "Free Fire", "Minecraft", "GTA", "Rocket League", "Apex", "Call of Duty", "Outro"];
 const COLORS = ["#ff5a1f", "#ff2e63", "#ffc400", "#2ee66b", "#3ec6ff", "#b36bff"];
 const BASE = location.origin + location.pathname;
 const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
