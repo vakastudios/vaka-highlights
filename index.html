@@ -206,7 +206,9 @@ dialog::backdrop{background:#000d}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RESERVED = ["entrar", "criar", "painel", "recuperar", "admin"];
-const GAMES = ["CS2", "Valorant", "EA FC", "Fortnite", "League of Legends", "Free Fire", "Minecraft", "GTA", "Rocket League", "Apex", "Call of Duty", "Outro"];
+// 100 jogos (máx. 30 letras cada). Não renomeie os que já estão em uso: o nome fica salvo no vídeo.
+const TOP_GAMES = ["CS2", "Valorant", "EA FC", "Fortnite", "League of Legends", "Free Fire", "Minecraft", "Roblox", "GTA", "Rocket League", "Apex", "Call of Duty", "PUBG", "Dota 2"];
+const MORE_GAMES = ["7 Days to Die", "Age of Empires II", "AION 2", "ARC Raiders", "Arena Breakout: Infinite", "ARK", "Baldur's Gate 3", "Battlefield 6", "BeamNG.drive", "Black Myth: Wukong", "Brawl Stars", "Call of Duty: Mobile", "Civilization VI", "Clash Royale", "Crab Game", "Cyberpunk 2077", "DayZ", "Dead by Daylight", "Deadlock", "Delta Force", "Don't Starve Together", "Dying Light 2", "eFootball", "Elden Ring", "Elden Ring Nightreign", "Escape from Tarkov", "Escape the Backrooms", "Euro Truck Simulator 2", "Farming Simulator 25", "Football Manager", "Garry's Mod", "Genshin Impact", "Geometry Dash", "Hearts of Iron IV", "Helldivers 2", "Hollow Knight", "Hollow Knight: Silksong", "Honkai: Star Rail", "Hunt: Showdown", "It Takes Two", "Kingdom Come: Deliverance II", "Left 4 Dead 2", "Limbus Company", "Marvel Rivals", "Mobile Legends", "Monster Hunter Wilds", "Monster Hunter: World", "Mount & Blade II: Bannerlord", "Naraka: Bladepoint", "NBA 2K", "Overwatch", "Palworld", "Path of Exile 2", "Phantom Blade Zero", "Project Zomboid", "PUBG Mobile", "R.E.P.O.", "Raft", "Rainbow Six Siege", "Red Dead Redemption 2", "RimWorld", "ROB RUN", "Rust", "Satisfactory", "Skyrim", "Slay the Spire 2", "Sons of the Forest", "STALZONE", "Stardew Valley", "Street Fighter 6", "Team Fortress 2", "Teamfight Tactics", "Terraria", "The Binding of Isaac", "The Isle", "The Sims 4", "The Witcher 3", "Total War: Warhammer III", "Valheim", "VRChat", "War Thunder", "WARDOGS", "Warframe", "Wild Rift", "World of Warcraft", "Zenless Zone Zero"];
 const COLORS = ["#ff5a1f", "#ff2e63", "#ffc400", "#2ee66b", "#3ec6ff", "#b36bff"];
 const BASE = location.origin + location.pathname;
 const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
@@ -318,6 +320,15 @@ function supaApi() {
     async report(video_id, reason) { ok(await sb.from("reports").insert({ video_id, reason })); },
     async reports() { return ok(await sb.from("reports").select("id,reason,created_at,video_id,videos(id,youtube_id,title,user_id,profiles(username))").order("created_at", { ascending: false })); },
     async delReport(id) { ok(await sb.from("reports").delete().eq("id", id)); },
+    async following(uid) {
+      return ok(await sb.from("follows").select("p:profiles!follows_followed_id_fkey(id,username,display_name,avatar_url,color)")
+        .eq("follower_id", uid).order("created_at", { ascending: false })).map(r => r.p).filter(Boolean);
+    },
+    async followers(id) { return ok(await sb.rpc("seguidores", { uid: id })); },
+    async follow(uid, id, on) {
+      ok(on ? await sb.from("follows").insert({ follower_id: uid, followed_id: id })
+            : await sb.from("follows").delete().eq("follower_id", uid).eq("followed_id", id));
+    },
     async uploadAvatar(uid, blob) {
       const path = `${uid}/avatar.${blob.type === "image/webp" ? "webp" : "jpg"}`;
       ok(await sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: blob.type }));
@@ -334,6 +345,7 @@ function demoApi() {
   db = db || {};
   db = { users: {}, profiles: [], videos: [], reports: [], session: null, seq: 1, ...db };
   db.reports = db.reports || [];
+  db.follows = db.follows || [];
   const save = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch {} };
   const fns = [], fire = ev => fns.forEach(f => f(ev));
   const fail = m => { throw new Error(m); };
@@ -379,6 +391,9 @@ function demoApi() {
     async report(video_id, reason) { db.reports.push({ id: db.seq++, video_id, reason, created_at: Date.now() }); save(); },
     async reports() { return db.reports.map(r => { const v = db.videos.find(x => x.id === r.video_id); return { ...r, videos: v ? withP(v) : null }; }).reverse(); },
     async delReport(id) { db.reports = db.reports.filter(r => r.id !== id); save(); },
+    async following(uid) { return db.follows.filter(f => f.a === uid).map(f => prof(f.b)).filter(Boolean).reverse(); },
+    async followers(id) { return db.follows.filter(f => f.b === id).length; },
+    async follow(uid, id, on) { db.follows = db.follows.filter(f => !(f.a === uid && f.b === id)); if (on) db.follows.push({ a: uid, b: id }); save(); },
     async uploadAvatar(uid, blob) { return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); },
   };
 }
@@ -516,6 +531,12 @@ const linkBtns = p => LINK_TYPES.map(([k, nome, icon]) => {
   return u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${nome}</a>` : "";
 }).join("");
 
+const person = p => `<a class="person" href="#${esc(p.username)}">
+  ${av(p, "sm")}<span><b>${esc(p.display_name || p.username)}</b><span>@${esc(p.username)}</span></span></a>`;
+const people$ = list => `<div class="people">${list.map(person).join("")}</div>`;
+// quem eu sigo (lista vazia se não entrou ou se o banco ainda não tem a tabela)
+const myFollowing = () => me ? api.following(me.userId).catch(() => []) : [];
+
 /* ---------- telas ---------- */
 let me = null, myProf = null;
 const app = $("app");
@@ -528,7 +549,7 @@ function nav() {
 }
 
 async function viewHome() {
-  const [people, latest, top] = await Promise.all([api.profiles(), api.latest(), api.top()]);
+  const [people, latest, top, mine] = await Promise.all([api.profiles(), api.latest(), api.top(), myFollowing()]);
   const hot = top.filter(v => v.likes > 0 || v.views > 0);
   app.innerHTML = `
   <div class="hero"><div class="wrap">
@@ -538,11 +559,11 @@ async function viewHome() {
       : `<a class="btn hot" href="#criar">Criar minha página</a><a class="btn" href="#entrar">Já tenho conta</a>`}</div>
   </div></div>
   <div class="wrap">
+    ${mine.length ? `<section><h2>Seguindo</h2>${people$(mine)}</section>` : ""}
     ${hot.length ? `<section><h2>Top da semana</h2><div class="grid">${hot.map((v, i) => card(v, { who: 1, rank: i + 1 })).join("")}</div></section>` : ""}
     <section><h2>Últimos highlights</h2><div id="latest"></div></section>
     <section><h2>Páginas</h2>
-      ${people.length ? `<div class="people">${people.map(p => `<a class="person" href="#${esc(p.username)}">
-        ${av(p, "sm")}<span><b>${esc(p.display_name || p.username)}</b><span>@${esc(p.username)}</span></span></a>`).join("")}</div>`
+      ${people.length ? people$(people)
         : `<div class="empty">Nenhuma página ainda.</div>`}
     </section>
   </div>`;
@@ -557,7 +578,11 @@ async function viewProfile(username, vid) {
     return;
   }
   setColor(p.color);
-  const vids = (await api.videos(p.id)).map(v => ({ ...v, profiles: p }));
+  const [list, mine, nFol] = await Promise.all([api.videos(p.id), myFollowing(), api.followers(p.id).catch(() => null)]);
+  const vids = list.map(v => ({ ...v, profiles: p }));
+  const isMe = me?.userId === p.id;
+  let fol = nFol, on = mine.some(x => x.id === p.id);
+  const folTxt = () => `${fmt(fol)} ${fol === 1 ? "seguidor" : "seguidores"}`;
   const f = vids[0];
   if (f) pool.set(f.id, f);
   const total = vids.reduce((s, v) => s + (v.views || 0), 0);
@@ -565,7 +590,8 @@ async function viewProfile(username, vid) {
   <div class="hero"><div class="wrap">
     ${av(p)}
     <h1>${esc(p.display_name || p.username)}</h1>
-    <p class="handle">@${esc(p.username)} · ${vids.length} ${vids.length === 1 ? "vídeo" : "vídeos"} · ${fmt(total)} visualizações</p>
+    <p class="handle">@${esc(p.username)} · ${vids.length} ${vids.length === 1 ? "vídeo" : "vídeos"} · ${fmt(total)} visualizações${fol === null ? "" : ` · <span id="nfol">${folTxt()}</span>`}</p>
+    ${fol === null || isMe ? "" : `<p style="margin:16px 0 0"><button class="btn" id="fol"></button></p><p class="msg err" id="folmsg" role="alert"></p>`}
     <p class="lead">${esc(p.bio)}</p>
     <div class="links">${linkBtns(p)}</div>
   </div></div>
@@ -577,6 +603,18 @@ async function viewProfile(username, vid) {
       </button></section>` : ""}
     <section><h2>Vídeos</h2><div id="pv"></div></section>
   </div>`;
+  const fb = $("fol");
+  if (fb) {
+    const paint = () => { fb.textContent = on ? "✓ Seguindo" : "+ Seguir"; fb.classList.toggle("hot", !on); fb.setAttribute("aria-pressed", on); $("nfol").textContent = folTxt(); };
+    paint();
+    fb.addEventListener("click", async () => {
+      if (!me) { flash = "Entre na sua conta para seguir páginas."; location.hash = "entrar"; return; }
+      fb.disabled = true; $("folmsg").textContent = "";
+      try { await api.follow(me.userId, p.id, !on); on = !on; fol += on ? 1 : -1; paint(); }
+      catch (err) { $("folmsg").textContent = ptError(err); }
+      fb.disabled = false;
+    });
+  }
   if (vids.length) gridWithChips($("pv"), vids);
   else $("pv").innerHTML = `<div class="empty">Ainda não tem vídeos aqui.</div>`;
   if (vid) play(vids.find(v => v.id === +vid));
@@ -675,9 +713,14 @@ async function viewPanel() {
   const p = myProf;
   if (!p) { app.innerHTML = `<div class="wrap"><section><div class="empty">Seu perfil ainda não foi criado. Saia e entre de novo.</div></section></div>`; return; }
   setColor(p.color);
-  const vids = (await api.videos(p.id)).map(v => ({ ...v, profiles: p }));
+  const [list, mine] = await Promise.all([api.videos(p.id), myFollowing()]);
+  const vids = list.map(v => ({ ...v, profiles: p }));
   vids.forEach(v => pool.set(v.id, v));
-  const gameOpts = sel => `<option value="">Sem jogo</option>` + GAMES.map(g => `<option ${g === sel ? "selected" : ""}>${esc(g)}</option>`).join("");
+  const gameOpts = sel => {
+    const o = g => `<option ${g === sel ? "selected" : ""}>${esc(g)}</option>`;
+    return `<option value="">Sem jogo</option><optgroup label="Mais famosos">${TOP_GAMES.map(o).join("")}</optgroup>`
+      + `<optgroup label="Mais jogos (A a Z)">${MORE_GAMES.map(o).join("")}</optgroup>${o("Outro")}`;
+  };
   app.innerHTML = `<div class="wrap">
   <div class="dash">
     <div>
@@ -685,6 +728,7 @@ async function viewPanel() {
       <p class="share">Sua página: <code>${esc(pageUrl(p.username))}</code>
         <button class="btn sm" id="copy">Copiar link</button><a class="btn sm" href="#${esc(p.username)}">Ver página</a></p>
 
+      ${mine.length ? `<div class="box" style="margin-bottom:24px"><h2>Seguindo (${mine.length})</h2>${people$(mine).replaceAll('class="person"', 'class="person" style="background:var(--deep)"')}</div>` : ""}
       <div class="box">
         <h2>Adicionar vídeo</h2>
         <form id="fv">
